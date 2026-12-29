@@ -1,1 +1,15 @@
-{"keys":[],"ips":{}}
+{
+  "keys": [
+    {
+      "key": "VX-KAFJIRPK-610YF3P8",
+      "days": 1,
+      "createdAt": 1798550424439,
+      "activated": false,
+      "activatedAt": null,
+      "expiresAt": null,
+      "lockedIp": null,
+      "ipHistory": []
+    }
+  ],
+  "ips": {}
+}
