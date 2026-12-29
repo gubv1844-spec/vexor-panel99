@@ -7,7 +7,6 @@ const { Octokit } = require('@octokit/rest');
 const app = express();
 
 app.use(express.json({ limit: '2mb' }));
-app.use(express.static('public'));
 
 // ---------- ตั้งค่า GitHub ----------
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
@@ -193,9 +192,9 @@ app.get('/api/stats', auth, async (req, res) => {
   }
 });
 
-// ---------- หน้าแรก ----------
+// ---------- หน้าเว็บ ----------
 app.get('/', (req, res) =>
-  res.sendFile(__dirname + '/public/panel.html'));
+  res.sendFile(__dirname + '/panel.html'));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('✅ Vexor Panel99 on port ' + PORT));
