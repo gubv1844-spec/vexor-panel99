@@ -61,6 +61,26 @@
       "expiresAt": null,
       "lockedIp": null,
       "ipHistory": []
+    },
+    {
+      "key": "VX-XFF4VJBI-26XGS0M1",
+      "days": 30,
+      "createdAt": 1798591060857,
+      "activated": false,
+      "activatedAt": null,
+      "expiresAt": null,
+      "lockedIp": null,
+      "ipHistory": []
+    },
+    {
+      "key": "VX-YFH2MURJ-1JUNVB59",
+      "days": 30,
+      "createdAt": 1798591060857,
+      "activated": false,
+      "activatedAt": null,
+      "expiresAt": null,
+      "lockedIp": null,
+      "ipHistory": []
     }
   ],
   "ips": {
