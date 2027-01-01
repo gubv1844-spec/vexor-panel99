@@ -1,18 +1,6 @@
 {
   "keys": [
     {
-      "key": "VX-KAFJIRPK-610YF3P8",
-      "days": 1,
-      "createdAt": 1798550424439,
-      "activated": true,
-      "activatedAt": 1798550541794,
-      "expiresAt": 1798636941794,
-      "lockedIp": "183.89.82.62",
-      "ipHistory": [
-        "183.89.82.62"
-      ]
-    },
-    {
       "key": "VX-VUZK25FF-SKCQFTD7",
       "days": 1,
       "createdAt": 1798590978617,
