@@ -6,16 +6,13 @@
   <meta name="theme-color" content="#070203">
   <title>แผงควบคุมผู้พัฒนาของ Vexor</title>
 
-  <!-- ============================================================
-       ฟอนต์ Google Fonts (Kanit + JetBrains Mono)
-       ============================================================ -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 
   <style>
     /* ============================================================
-       1. ตัวแปรธีมสีแดง-ดำ (CSS Variables)
+       1. ตัวแปรธีมสีแดง-ดำ
        ============================================================ */
     :root {
       --bg-main: #070203;
@@ -59,7 +56,7 @@
     }
 
     /* ============================================================
-       2. รีเซ็ตค่าเริ่มต้น
+       2. รีเซ็ต
        ============================================================ */
     * {
       box-sizing: border-box;
@@ -99,7 +96,7 @@
     }
 
     /* ============================================================
-       3. หน้าล็อกอิน (Login Screen)
+       3. หน้าล็อกอิน
        ============================================================ */
     #loginScreen {
       min-height: 100vh;
@@ -171,7 +168,7 @@
     }
 
     /* ============================================================
-       4. ฟอร์มและปุ่มพื้นฐาน
+       4. ฟอร์มและปุ่ม
        ============================================================ */
     .field {
       width: 100%;
@@ -193,6 +190,16 @@
 
     .field::placeholder {
       color: #7d555b;
+    }
+
+    textarea.field {
+      resize: vertical;
+      min-height: 220px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre;
+      overflow-x: auto;
     }
 
     select.field {
@@ -252,6 +259,11 @@
       background: linear-gradient(135deg, #a8001d, #ff1e38);
     }
 
+    .btn-success {
+      background: linear-gradient(135deg, #0f8f4d, #2eff8f);
+      color: #04150b;
+    }
+
     .err-text {
       color: var(--color-danger);
       font-size: 13px;
@@ -260,7 +272,7 @@
     }
 
     /* ============================================================
-       5. โครงสร้างแอปหลัก (App Shell)
+       5. โครงสร้างแอปหลัก
        ============================================================ */
     #appScreen {
       display: none;
@@ -268,7 +280,6 @@
       padding-bottom: 84px;
     }
 
-    /* ---------- แถบด้านบน Topbar ---------- */
     .topbar {
       position: sticky;
       top: 0;
@@ -342,7 +353,6 @@
       }
     }
 
-    /* ---------- โครงร่างหลัก Sidebar + Main ---------- */
     .app-body {
       display: flex;
       max-width: 1400px;
@@ -412,7 +422,6 @@
       min-width: 0;
     }
 
-    /* ---------- สลับหน้าต่างแต่ละหมวดหมู่ ---------- */
     .view {
       display: none;
       animation: fadeIn 0.25s ease;
@@ -452,7 +461,7 @@
     }
 
     /* ============================================================
-       6. การ์ดและการ์ดสถิติ (Cards & Stat Cards)
+       6. การ์ด / สถิติ
        ============================================================ */
     .card {
       background: var(--surface);
@@ -534,7 +543,7 @@
     }
 
     /* ============================================================
-       7. หน้าสร้างคีย์ (Create Key)
+       7. สร้างคีย์
        ============================================================ */
     .chip-row {
       display: flex;
@@ -609,7 +618,7 @@
     }
 
     /* ============================================================
-       8. หน้าจัดการคีย์ (Manage Keys)
+       8. จัดการคีย์
        ============================================================ */
     .filter-bar {
       display: flex;
@@ -709,7 +718,7 @@
     }
 
     /* ============================================================
-       9. หน้าระบบ IP & สถิติสะสม
+       9. IP & สถิติ
        ============================================================ */
     .ip-item {
       display: flex;
@@ -780,7 +789,7 @@
     }
 
     /* ============================================================
-       10. หน้าคู่มือสคริปต์ (Guide)
+       10. สมุดบันทึกโค้ด (Guide / Notebook)
        ============================================================ */
     .url-box {
       display: flex;
@@ -806,12 +815,86 @@
       overflow-x: auto;
       white-space: pre;
       line-height: 1.55;
-      max-height: 320px;
+      max-height: 280px;
       overflow-y: auto;
     }
 
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .script-card {
+      background: rgba(20, 6, 9, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .script-card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .script-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .script-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .script-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .script-note {
+      font-size: 12px;
+      color: #ffb3bb;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .script-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .editing-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--color-warn);
+      background: var(--color-warn-bg);
+      border: 1px solid var(--color-warn-border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .editing-badge.show {
+      display: flex;
+    }
+
     /* ============================================================
-       11. แถบนำทางด้านล่าง (Bottom Navigation บนมือถือ)
+       11. Bottom Navigation
        ============================================================ */
     .bottom-nav {
       display: none;
@@ -853,7 +936,7 @@
     }
 
     /* ============================================================
-       12. สถานะว่าง, Toast, Modal
+       12. Empty / Toast / Modal
        ============================================================ */
     .empty {
       text-align: center;
@@ -948,7 +1031,7 @@
     }
 
     /* ============================================================
-       13. Responsive (มือถือ / แท็บเล็ต)
+       13. Responsive
        ============================================================ */
     @media (max-width: 900px) {
       .stats-grid {
@@ -999,7 +1082,7 @@
 <body>
 
   <!-- ============================================================
-       หน้าจอล็อกอิน
+       หน้าล็อกอิน
        ============================================================ -->
   <div id="loginScreen">
     <div class="login-card">
@@ -1034,11 +1117,10 @@
   </div>
 
   <!-- ============================================================
-       หน้าจอแอปหลัก (แสดงเมื่อล็อกอินแล้ว)
+       หน้าจอแอปหลัก
        ============================================================ -->
   <div id="appScreen">
 
-    <!-- ---------- Topbar ---------- -->
     <header class="topbar">
       <div class="brand">
         <img
@@ -1061,7 +1143,6 @@
 
     <div class="app-body">
 
-      <!-- ---------- Sidebar (แสดงบนคอมพิวเตอร์) ---------- -->
       <aside class="sidebar">
         <button
           class="nav-item active"
@@ -1107,16 +1188,15 @@
           onclick="switchView('guide', this)"
         >
           <span class="ico">📜</span>
-          คู่มือสคริปต์
+          บันทึกโค้ด / คู่มือ
+          <span class="pill" id="pillScripts">0</span>
         </button>
       </aside>
 
-      <!-- ---------- Main Content ---------- -->
       <main class="main">
 
         <!-- ========================================================
-             หน้าต่างที่ 1: ภาพรวม (Dashboard)
-             แสดงสถิติสะสมถาวร + IP ที่กำลังรัน + คีย์ล่าสุด
+             หน้าต่างที่ 1: ภาพรวม
              ======================================================== -->
         <section class="view active" id="view-dashboard">
           <div class="view-head">
@@ -1126,28 +1206,24 @@
 
           <div class="stats-grid">
 
-            <!-- การ์ดที่ 1: จำนวนผู้ใช้/IP สะสมถาวร -->
             <div class="stat-card">
               <div class="stat-label">👥 ผู้ใช้/IP ที่เคยรันทั้งหมด</div>
               <div class="stat-value" id="statTotalRunners">0</div>
               <div class="stat-sub">บันทึกถาวร ไม่มีวันลด</div>
             </div>
 
-            <!-- การ์ดที่ 2: จำนวนครั้งที่รันรวมสะสมถาวร -->
             <div class="stat-card">
               <div class="stat-label">🔥 รันสะสมทั้งหมด (ครั้ง)</div>
               <div class="stat-value" id="statTotalRuns">0</div>
               <div class="stat-sub">บวกเพิ่มทุกครั้งที่รัน</div>
             </div>
 
-            <!-- การ์ดที่ 3: ผู้ใช้ที่กำลังออนไลน์ตอนนี้ -->
             <div class="stat-card">
               <div class="stat-label">🟢 กำลังออนไลน์ตอนนี้</div>
               <div class="stat-value" id="statOnlineUsers">0</div>
               <div class="stat-sub">heartbeat ล่าสุด 60 วินาที</div>
             </div>
 
-            <!-- การ์ดที่ 4: จำนวนคีย์ทั้งหมด -->
             <div class="stat-card">
               <div class="stat-label">🔑 คีย์ทั้งหมด</div>
               <div class="stat-value" id="statTotalKeys">0</div>
@@ -1158,7 +1234,6 @@
 
           <div class="grid-2">
 
-            <!-- IP ที่กำลังรันตอนนี้ -->
             <div class="card">
               <h3>📡 IP ที่กำลังรันตอนนี้</h3>
               <div id="dashIpList">
@@ -1169,7 +1244,6 @@
               </div>
             </div>
 
-            <!-- คีย์ล่าสุด -->
             <div class="card">
               <h3>🔑 คีย์ล่าสุด</h3>
               <div id="dashRecentKeys">
@@ -1184,7 +1258,7 @@
         </section>
 
         <!-- ========================================================
-             หน้าต่างที่ 2: สร้างคีย์ (Create Key)
+             หน้าต่างที่ 2: สร้างคีย์
              ======================================================== -->
         <section class="view" id="view-create">
           <div class="view-head">
@@ -1243,7 +1317,7 @@
         </section>
 
         <!-- ========================================================
-             หน้าต่างที่ 3: จัดการคีย์ทั้งหมด (Manage Keys)
+             หน้าต่างที่ 3: จัดการคีย์
              ======================================================== -->
         <section class="view" id="view-keys">
           <div class="view-head">
@@ -1283,9 +1357,7 @@
         </section>
 
         <!-- ========================================================
-             หน้าต่างที่ 4: ระบบ IP & สถิติสะสมถาวร (IPS)
-             แสดงจำนวนคน/IP สะสม, จำนวนครั้งที่รันรวม,
-             IP ที่ออนไลน์ตอนนี้, และรายชื่อ IP ทั้งหมดที่เคยรัน
+             หน้าต่างที่ 4: ระบบ IP & สถิติสะสมถาวร
              ======================================================== -->
         <section class="view" id="view-ips">
           <div class="view-head">
@@ -1293,7 +1365,6 @@
             <p>ทุก IP ที่เคยรันจะถูกบันทึกถาวรและบวกจำนวนครั้งไปเรื่อยๆ ไม่มีวันหาย</p>
           </div>
 
-          <!-- การ์ดสรุปสถิติสะสมถาวร 2 ช่อง -->
           <div class="stats-grid" style="grid-template-columns: repeat(2, 1fr);">
 
             <div class="stat-card">
@@ -1310,7 +1381,6 @@
 
           </div>
 
-          <!-- รายการ IP ที่กำลังออนไลน์ -->
           <div class="card">
             <h3>🟢 กำลังออนไลน์ตอนนี้ (heartbeat ภายใน 60 วินาที)</h3>
             <div id="liveIpList">
@@ -1321,7 +1391,6 @@
             </div>
           </div>
 
-          <!-- รายการ IP ทั้งหมดที่เคยรัน (บันทึกถาวร) -->
           <div class="card">
             <h3>🗂️ รายชื่อ IP ทั้งหมดที่เคยรัน (บันทึกถาวร)</h3>
             <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
@@ -1337,14 +1406,18 @@
         </section>
 
         <!-- ========================================================
-             หน้าต่างที่ 5: คู่มือการนำสคริปต์ไปใช้ (Guide)
+             หน้าต่างที่ 5: บันทึกโค้ด / คู่มือ (Code Notebook)
+             - แก้ไขโค้ดได้ตลอด
+             - กดบันทึกเป็นรายการใหม่ ขึ้นด้านบน
+             - โค้ดเก่าอยู่ด้านล่าง กดคัดลอกได้
              ======================================================== -->
         <section class="view" id="view-guide">
           <div class="view-head">
-            <h2>📜 คู่มือการนำสคริปต์ไปใช้</h2>
-            <p>คัดลอก URL และโค้ด Lua ไปใช้กับ Executor ได้ทันที</p>
+            <h2>📜 สมุดบันทึกโค้ด / คู่มือ</h2>
+            <p>แก้ไขโค้ด Lua ได้ตลอดเวลา กดบันทึกแล้วเก็บถาวรในเว็บ พร้อมคัดลอกทุกเวอร์ชัน</p>
           </div>
 
+          <!-- URL เซิร์ฟเวอร์ -->
           <div class="card">
             <h3>🔗 URL เซิร์ฟเวอร์ของคุณ</h3>
             <div class="url-box">
@@ -1357,28 +1430,87 @@
               </button>
             </div>
             <p style="font-size: 12px; color: var(--text-muted);">
-              นำ URL นี้ไปใส่ในตัวแปร <span class="mono">SERVER_URL</span> ในโค้ดฝั่งสคริปต์
+              ในโค้ดสามารถใช้ตัวแปร <span class="mono">{{SERVER_URL}}</span> ระบบจะแทนเป็น URL นี้ให้อัตโนมัติตอนแสดง/คัดลอก
             </p>
           </div>
 
+          <!-- กล่องแก้ไขโค้ด -->
           <div class="card">
-            <h3>🎮 โค้ดฝั่งสคริปต์ (vexor.lua)</h3>
-            <div class="url-box">
-              <span style="font-size: 12px; color: var(--text-muted);">
-                คัดลอกโค้ดทั้งหมดไปวางใน Executor แล้วแก้ค่า <span class="mono">KEY</span>
-              </span>
-              <button class="btn btn-sm" onclick="copyScript()">
-                📋 คัดลอกโค้ด Lua
+            <h3>✏️ แก้ไขโค้ดใหม่ / อัปเดตโค้ด</h3>
+
+            <div class="editing-badge" id="editingBadge">
+              <span>⚠️ กำลังแก้ไขรายการเดิม: <b id="editingTitle"></b></span>
+              <button
+                class="btn btn-ghost btn-sm"
+                style="margin-left: auto;"
+                onclick="clearScriptEditor()"
+              >
+                ยกเลิกการแก้ไข
               </button>
             </div>
-            <div class="code-box" id="luaCodeBox"></div>
+
+            <span class="label-sm">ชื่อโค้ด / เวอร์ชัน</span>
+            <input
+              id="inpScriptTitle"
+              class="field"
+              placeholder="เช่น Vexor v1.0 / อัปเดต IP Lock"
+            >
+
+            <span class="label-sm">หมายเหตุ (ไม่บังคับ)</span>
+            <input
+              id="inpScriptNote"
+              class="field"
+              placeholder="เช่น เพิ่ม heartbeat, แก้บั๊กคีย์หมดอายุ"
+            >
+
+            <span class="label-sm">โค้ด Lua</span>
+            <textarea
+              id="inpScriptCode"
+              class="field"
+              spellcheck="false"
+              placeholder="วางโค้ด Lua ของคุณที่นี่..."
+            ></textarea>
+
+            <div class="editor-actions">
+              <button class="btn" onclick="saveScriptAsNew()">
+                💾 บันทึกเป็นรายการใหม่
+              </button>
+
+              <button
+                class="btn btn-success"
+                id="btnUpdateScript"
+                style="display: none;"
+                onclick="updateCurrentScript()"
+              >
+                ✅ อัปเดตรายการที่กำลังแก้ไข
+              </button>
+
+              <button class="btn btn-ghost" onclick="copyEditorCode()">
+                📋 คัดลอกโค้ดในช่อง
+              </button>
+
+              <button class="btn btn-ghost" onclick="insertDefaultTemplate()">
+                🧩 ใส่เทมเพลตมาตรฐาน
+              </button>
+            </div>
+          </div>
+
+          <!-- รายการโค้ดที่บันทึกไว้ -->
+          <div class="card">
+            <h3>🗂️ โค้ดที่บันทึกไว้ทั้งหมด (ใหม่สุดอยู่ด้านบน)</h3>
+            <div id="scriptList">
+              <div class="empty">
+                <div class="big">📜</div>
+                ยังไม่มีโค้ดที่บันทึกไว้
+              </div>
+            </div>
           </div>
         </section>
 
       </main>
     </div>
 
-    <!-- ---------- Bottom Navigation (แสดงบนมือถือ) ---------- -->
+    <!-- Bottom Navigation -->
     <nav class="bottom-nav">
       <button
         class="bn-item active"
@@ -1422,20 +1554,16 @@
         onclick="switchView('guide', this)"
       >
         <span class="ico">📜</span>
-        คู่มือ
+        บันทึกโค้ด
       </button>
     </nav>
 
   </div>
 
-  <!-- ============================================================
-       Toast แจ้งเตือน
-       ============================================================ -->
+  <!-- Toast -->
   <div id="toastWrap"></div>
 
-  <!-- ============================================================
-       Modal ยืนยันการลบ
-       ============================================================ -->
+  <!-- Confirm Modal -->
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal">
       <h3 id="modalTitle">ยืนยันการทำรายการ?</h3>
@@ -1451,20 +1579,19 @@
     </div>
   </div>
 
-  <!-- ============================================================
-       สคริปต์หลักของหน้าเว็บ
-       ============================================================ -->
   <script>
     /* ============================================================
-       1. ตัวแปรสถานะหลัก (State)
+       1. State
        ============================================================ */
     let token = sessionStorage.getItem('vexor_token') || '';
     let allKeys = [];
     let allStats = null;
+    let allScripts = [];
+    let editingScriptId = null;
     let confirmCallback = null;
 
     /* ============================================================
-       2. ครอบ fetch เพื่อแนบ Authorization Header อัตโนมัติ
+       2. Fetch wrapper แนบ token
        ============================================================ */
     const origFetch = window.fetch.bind(window);
 
@@ -1476,7 +1603,7 @@
     };
 
     /* ============================================================
-       3. ฟังก์ชันช่วยเหลือทั่วไป (Helpers)
+       3. Helpers
        ============================================================ */
     function esc(s) {
       return String(s == null ? '' : s)
@@ -1562,8 +1689,12 @@
       return `${m} นาที ${sec} วิ`;
     }
 
+    function replaceServerUrl(code) {
+      return String(code || '').replace(/\{\{SERVER_URL\}\}/g, window.location.origin);
+    }
+
     /* ============================================================
-       4. Modal ยืนยันการลบ
+       4. Modal
        ============================================================ */
     function openConfirm(title, desc, onOk) {
       document.getElementById('modalTitle').textContent = title;
@@ -1583,7 +1714,7 @@
     });
 
     /* ============================================================
-       5. ระบบล็อกอินและออกจากระบบ
+       5. Login / Logout
        ============================================================ */
     async function doLogin() {
       const username = document.getElementById('loginUser').value.trim();
@@ -1618,9 +1749,9 @@
 
       document.getElementById('serverUrlText').textContent = window.location.origin;
 
-      renderLuaCode();
       loadKeys();
       loadStats();
+      loadScripts();
 
       clearInterval(window._statsTimer);
       clearInterval(window._keysTimer);
@@ -1638,7 +1769,7 @@
     }
 
     /* ============================================================
-       6. ระบบสลับหน้าต่างแต่ละหมวดหมู่ (Navigation)
+       6. Navigation
        ============================================================ */
     function switchView(view) {
       document.querySelectorAll('.view').forEach(v => {
@@ -1659,7 +1790,7 @@
     }
 
     /* ============================================================
-       7. ฟังก์ชันสร้างคีย์ (Create Key)
+       7. Keys
        ============================================================ */
     function pickDays(d, el) {
       document.getElementById('inpDays').value = d;
@@ -1727,9 +1858,6 @@
       }
     }
 
-    /* ============================================================
-       8. โหลดและแสดงรายการคีย์ (Keys)
-       ============================================================ */
     async function loadKeys() {
       try {
         const r = await fetch('/api/keys');
@@ -1738,7 +1866,6 @@
         if (!d.ok) return;
 
         allKeys = d.keys || [];
-
         document.getElementById('pillKeys').textContent = allKeys.length;
 
         updateDashboardKeys();
@@ -1925,11 +2052,7 @@
     }
 
     /* ============================================================
-       9. โหลดสถิติสะสมถาวร + รายการ IP ทั้งหมด (ส่วนสำคัญที่เพิ่ม)
-       - totalRunners: จำนวนผู้ใช้/IP ทั้งหมดที่เคยรัน (ถาวร)
-       - totalRuns: จำนวนครั้งที่รันรวมสะสม (ถาวร)
-       - activeIps: IP ที่กำลังออนไลน์ตอนนี้
-       - allIps: IP ทั้งหมดที่เคยรัน พร้อมลำดับ #order และ count
+       8. Stats / IP
        ============================================================ */
     async function loadStats() {
       try {
@@ -1940,18 +2063,15 @@
 
         allStats = d;
 
-        /* ---------- อัปเดตตัวเลขบนหน้า Dashboard ---------- */
         document.getElementById('statTotalRunners').textContent = fmtNumber(d.totalRunners || 0);
         document.getElementById('statTotalRuns').textContent = fmtNumber(d.totalRuns || 0);
         document.getElementById('statOnlineUsers').textContent = fmtNumber(d.totalUsers || 0);
         document.getElementById('statTotalKeys').textContent = fmtNumber(d.totalKeys || allKeys.length || 0);
 
-        /* ---------- อัปเดตตัวเลขบนหน้า IP & สถิติ ---------- */
         document.getElementById('ipTotalRunners').textContent = fmtNumber(d.totalRunners || 0);
         document.getElementById('ipTotalRuns').textContent = fmtNumber(d.totalRuns || 0);
         document.getElementById('pillIps').textContent = d.totalRunners || 0;
 
-        /* ---------- แสดง IP ที่กำลังรันบน Dashboard ---------- */
         const dashIp = document.getElementById('dashIpList');
 
         if (!d.activeIps || !d.activeIps.length) {
@@ -1983,7 +2103,6 @@
             .join('');
         }
 
-        /* ---------- แสดง IP ที่กำลังออนไลน์ในหน้า IP ---------- */
         const liveBox = document.getElementById('liveIpList');
 
         if (!d.activeIps || !d.activeIps.length) {
@@ -2015,7 +2134,6 @@
             .join('');
         }
 
-        /* ---------- แสดงรายชื่อ IP ทั้งหมดที่เคยรัน (ถาวร) ---------- */
         const allIps = d.allIps || [];
         const allBox = document.getElementById('allIpList');
 
@@ -2056,9 +2174,6 @@
       }
     }
 
-    /* ============================================================
-       10. อัปเดตคีย์ล่าสุดบน Dashboard
-       ============================================================ */
     function updateDashboardKeys() {
       const now = Date.now();
 
@@ -2115,17 +2230,268 @@
     }
 
     /* ============================================================
-       11. สร้างโค้ด Lua ฝั่งสคริปต์ (แสดงสถิติสะสมถาวรด้วย)
+       9. สมุดบันทึกโค้ด (Scripts Notebook)
        ============================================================ */
-    function getLuaCode() {
-      const origin = window.location.origin;
 
+    // โหลดรายการโค้ดที่บันทึกไว้
+    async function loadScripts() {
+      try {
+        const r = await fetch('/api/scripts');
+        const d = await r.json();
+
+        if (!d.ok) return;
+
+        allScripts = d.scripts || [];
+        document.getElementById('pillScripts').textContent = allScripts.length;
+
+        renderScripts();
+      } catch (e) {
+        console.error('loadScripts error:', e);
+      }
+    }
+
+    // แสดงรายการโค้ดที่บันทึกไว้ (ใหม่สุดอยู่บน)
+    function renderScripts() {
+      const box = document.getElementById('scriptList');
+
+      if (!allScripts.length) {
+        box.innerHTML = `
+          <div class="empty">
+            <div class="big">📜</div>
+            ยังไม่มีโค้ดที่บันทึกไว้
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = allScripts
+        .map(s => {
+          const displayCode = replaceServerUrl(s.code);
+          const preview = displayCode.length > 500
+            ? displayCode.slice(0, 500) + '\n... (แสดงแค่ตัวอย่าง กดคัดลอกเพื่อรับโค้ดเต็ม)'
+            : displayCode;
+
+          return `
+            <div class="script-card">
+              <div class="script-card-head">
+                <div>
+                  <div class="script-title">${esc(s.title)}</div>
+                  <div class="script-meta">
+                    🆔 ${esc(s.id)} • 🕒 สร้าง ${fmtDate(s.createdAt)}
+                    ${s.updatedAt && s.updatedAt !== s.createdAt
+                      ? ' • ✏️ แก้ล่าสุด ' + fmtDate(s.updatedAt)
+                      : ''}
+                  </div>
+                </div>
+              </div>
+
+              ${
+                s.note
+                  ? `<div class="script-note">📝 ${esc(s.note)}</div>`
+                  : ''
+              }
+
+              <div class="code-box">${esc(preview)}</div>
+
+              <div class="script-card-actions">
+                <button
+                  class="btn btn-sm"
+                  onclick="copyScriptById('${esc(s.id)}')"
+                >
+                  📋 คัดลอกโค้ดเต็ม
+                </button>
+
+                <button
+                  class="btn btn-ghost btn-sm"
+                  onclick="editScript('${esc(s.id)}')"
+                >
+                  ✏️ นำมาแก้ไข
+                </button>
+
+                <button
+                  class="btn btn-danger btn-sm"
+                  onclick="askDeleteScript('${esc(s.id)}')"
+                >
+                  🗑️ ลบ
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // คัดลอกโค้ดเต็มตาม id
+    function copyScriptById(id) {
+      const s = allScripts.find(x => x.id === id);
+      if (!s) return toast('ไม่พบโค้ดรายการนี้');
+
+      const full = replaceServerUrl(s.code);
+      copyText(full, 'คัดลอกโค้ด "' + s.title + '" แล้ว');
+    }
+
+    // คัดลอกโค้ดในช่องแก้ไข
+    function copyEditorCode() {
+      const code = document.getElementById('inpScriptCode').value;
+      if (!code.trim()) return toast('ยังไม่มีโค้ดในช่อง');
+
+      copyText(replaceServerUrl(code), 'คัดลอกโค้ดในช่องแล้ว');
+    }
+
+    // นำรายการเดิมขึ้นมาแก้ไข
+    function editScript(id) {
+      const s = allScripts.find(x => x.id === id);
+      if (!s) return toast('ไม่พบโค้ดรายการนี้');
+
+      editingScriptId = id;
+
+      document.getElementById('inpScriptTitle').value = s.title || '';
+      document.getElementById('inpScriptNote').value = s.note || '';
+      document.getElementById('inpScriptCode').value = s.code || '';
+
+      document.getElementById('editingBadge').classList.add('show');
+      document.getElementById('editingTitle').textContent = s.title || id;
+
+      document.getElementById('btnUpdateScript').style.display = 'inline-flex';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      toast('✏️ นำโค้ดขึ้นมาแก้ไขแล้ว');
+    }
+
+    // ยกเลิกการแก้ไข
+    function clearScriptEditor() {
+      editingScriptId = null;
+
+      document.getElementById('inpScriptTitle').value = '';
+      document.getElementById('inpScriptNote').value = '';
+      document.getElementById('inpScriptCode').value = '';
+
+      document.getElementById('editingBadge').classList.remove('show');
+      document.getElementById('btnUpdateScript').style.display = 'none';
+    }
+
+    // บันทึกเป็นรายการใหม่ (เวอร์ชันใหม่)
+    async function saveScriptAsNew() {
+      const title = document.getElementById('inpScriptTitle').value.trim();
+      const note = document.getElementById('inpScriptNote').value.trim();
+      const code = document.getElementById('inpScriptCode').value;
+
+      if (!code.trim()) {
+        return toast('กรุณาใส่โค้ดก่อนบันทึก');
+      }
+
+      try {
+        const r = await fetch('/api/scripts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, note, code })
+        });
+
+        const d = await r.json();
+
+        if (!d.ok) {
+          return toast('❌ ' + (d.error || 'บันทึกไม่สำเร็จ'));
+        }
+
+        toast('💾 บันทึกโค้ดรายการใหม่แล้ว');
+
+        clearScriptEditor();
+        loadScripts();
+      } catch (e) {
+        toast('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
+      }
+    }
+
+    // อัปเดตรายการที่กำลังแก้ไข
+    async function updateCurrentScript() {
+      if (!editingScriptId) {
+        return toast('ยังไม่ได้เลือกรายการที่จะแก้ไข');
+      }
+
+      const title = document.getElementById('inpScriptTitle').value.trim();
+      const note = document.getElementById('inpScriptNote').value.trim();
+      const code = document.getElementById('inpScriptCode').value;
+
+      if (!code.trim()) {
+        return toast('กรุณาใส่โค้ดก่อนบันทึก');
+      }
+
+      try {
+        const r = await fetch('/api/scripts/' + encodeURIComponent(editingScriptId), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, note, code })
+        });
+
+        const d = await r.json();
+
+        if (!d.ok) {
+          return toast('❌ ' + (d.error || 'อัปเดตไม่สำเร็จ'));
+        }
+
+        toast('✅ อัปเดตโค้ดรายการนี้แล้ว');
+
+        clearScriptEditor();
+        loadScripts();
+      } catch (e) {
+        toast('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
+      }
+    }
+
+    // ยืนยันลบรายการโค้ด
+    function askDeleteScript(id) {
+      const s = allScripts.find(x => x.id === id);
+      const name = s ? s.title : id;
+
+      openConfirm(
+        'ลบโค้ดรายการนี้?',
+        'โค้ด "' + name + '" จะถูกลบออกจากสมุดบันทึกถาวร',
+        async () => {
+          try {
+            const r = await fetch('/api/scripts/' + encodeURIComponent(id), {
+              method: 'DELETE'
+            });
+
+            const d = await r.json();
+
+            if (d.ok) {
+              toast('🗑️ ลบโค้ดแล้ว');
+              loadScripts();
+            } else {
+              toast('❌ ' + (d.error || 'ลบไม่สำเร็จ'));
+            }
+          } catch (e) {
+            toast('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
+          }
+        }
+      );
+    }
+
+    // ใส่เทมเพลต Lua มาตรฐานลงช่องแก้ไข
+    function insertDefaultTemplate() {
+      const tpl = getDefaultLuaTemplate();
+
+      document.getElementById('inpScriptTitle').value =
+        document.getElementById('inpScriptTitle').value ||
+        'Vexor Script มาตรฐาน';
+
+      document.getElementById('inpScriptNote').value =
+        document.getElementById('inpScriptNote').value ||
+        'เทมเพลตเริ่มต้น ใช้ {{SERVER_URL}} แทน URL เว็บอัตโนมัติ';
+
+      document.getElementById('inpScriptCode').value = tpl;
+
+      toast('🧩 ใส่เทมเพลตมาตรฐานแล้ว');
+    }
+
+    // เทมเพลต Lua มาตรฐาน (ใช้ {{SERVER_URL}})
+    function getDefaultLuaTemplate() {
       return `-- ============================================
 -- Vexor Script ฝั่งผู้ใช้ (Lua / Roblox)
 -- แสดงสถิติผู้ใช้/IP และจำนวนครั้งที่รันสะสมถาวร
 -- ============================================
 local CONFIG = {
-    SERVER_URL = "${origin}",
+    SERVER_URL = "{{SERVER_URL}}",
     KEY        = "ใส่คีย์ที่สร้างจากเว็บตรงนี้"
 }
 
@@ -2179,7 +2545,6 @@ local ip = getIP()
 print("[Vexor] IP ของคุณ: " .. ip)
 
 -- ครั้งแรก: type = "start"
--- จะบันทึก IP ลงฐานข้อมูลถาวร + บวกจำนวนครั้งที่รัน + เริ่มนับเวลา + ล็อก IP
 local response = postJSON("/api/script/check", {
     key  = CONFIG.KEY,
     ip   = ip,
@@ -2208,7 +2573,6 @@ print("[Vexor] 📍 IP นี้คือลำดับที่ #" .. tostring
 print("============================================")
 
 -- Heartbeat ทุก 30 วินาที: type = "heartbeat"
--- ใช้แค่อัปเดตสถานะออนไลน์ ไม่บวกจำนวนครั้งซ้ำ
 while task.wait(30) do
     local r = postJSON("/api/script/check", {
         key  = CONFIG.KEY,
@@ -2234,16 +2598,8 @@ while task.wait(30) do
 end`;
     }
 
-    function renderLuaCode() {
-      document.getElementById('luaCodeBox').textContent = getLuaCode();
-    }
-
-    function copyScript() {
-      copyText(getLuaCode(), 'คัดลอกโค้ด Lua แล้ว');
-    }
-
     /* ============================================================
-       12. เริ่มต้นเมื่อโหลดหน้าเว็บ
+       10. Init
        ============================================================ */
     document
       .getElementById('loginPass')
