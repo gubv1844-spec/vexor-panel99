@@ -81,18 +81,6 @@
       "expiresAt": null,
       "lockedIp": null,
       "ipHistory": []
-    },
-    {
-      "key": "VX-MSEVQ9KT-TSOF9A6C",
-      "days": 1,
-      "createdAt": 1798599146619,
-      "activated": true,
-      "activatedAt": 1798599265460,
-      "expiresAt": 1798685665460,
-      "lockedIp": "183.89.82.45",
-      "ipHistory": [
-        "183.89.82.45"
-      ]
     }
   ],
   "ips": {
