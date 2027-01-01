@@ -2,300 +2,1109 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>แผงควบคุมผู้พัฒนาของ Vexor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
-  body {
-    margin: 0;
-    background: radial-gradient(circle at top, #2a070b 0%, #0d0304 65%);
-    color: #f5e6e8;
-    min-height: 100vh;
-  }
+:root {
+  --bg: #070203;
+  --bg2: #120507;
+  --surface: rgba(24, 8, 11, 0.85);
+  --surface-solid: #16070a;
+  --border: rgba(255, 50, 75, 0.18);
+  --border-hover: rgba(255, 50, 75, 0.45);
+  --primary: #ff1e38;
+  --primary2: #d90429;
+  --primary-soft: rgba(255, 30, 56, 0.12);
+  --glow: rgba(255, 30, 56, 0.45);
+  --text: #fdf0f2;
+  --muted: #a87c82;
+  --ok: #2eff8f;
+  --warn: #ffd93d;
+  --danger: #ff4d5e;
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  font-family: 'Kanit', -apple-system, BlinkMacSystemFont, sans-serif;
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(255, 30, 56, 0.18), transparent 60%),
+    radial-gradient(700px 500px at 100% 110%, rgba(180, 0, 30, 0.15), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.mono { font-family: 'JetBrains Mono', monospace; }
 
-  /* ---------- หน้าล็อกอิน ---------- */
-  #login {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 100vh; padding: 16px;
-  }
-  .card {
-    background: #1a0a0d;
-    border: 1px solid #3d1219;
-    border-radius: 14px;
-    padding: 24px;
-    box-shadow: 0 0 25px rgba(255, 30, 50, 0.12);
-  }
-  #login .card { max-width: 420px; width: 100%; text-align: center; }
-  #login input, #login button { text-align: left; }
+/* ================= LOGIN ================= */
+#loginScreen {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.login-card {
+  width: 100%; max-width: 420px;
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 36px 28px;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(255, 30, 56, 0.12), inset 0 1px 0 rgba(255,255,255,0.05);
+  animation: fadeUp .5s ease;
+}
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.login-logo {
+  width: 98px; height: 98px; object-fit: contain;
+  margin: 0 auto 16px;
+  filter: drop-shadow(0 0 20px var(--glow));
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%,100% { filter: drop-shadow(0 0 14px rgba(255,30,56,.55)); }
+  50% { filter: drop-shadow(0 0 26px rgba(255,30,56,.95)); }
+}
+.login-card h1 { font-size: 21px; font-weight: 600; margin-bottom: 6px; letter-spacing: .2px; }
+.login-card .sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
 
-  .logo-login {
-    width: 96px; height: 96px;
-    object-fit: contain;
-    display: block;
-    margin: 0 auto 14px;
-    filter: drop-shadow(0 0 14px rgba(255, 45, 65, 0.85));
-  }
+.field {
+  width: 100%; padding: 13px 15px;
+  background: rgba(0,0,0,.45);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: inherit; font-size: 14px;
+  outline: none;
+  transition: .2s;
+  margin-bottom: 12px;
+}
+.field:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,30,56,.18); }
+.field::placeholder { color: #7d555b; }
 
-  h1 {
-    margin: 0 0 16px;
-    font-size: 20px;
-    color: #ff4d5e;
-    text-shadow: 0 0 10px rgba(255, 45, 65, 0.45);
-  }
-  h2 { margin: 0 0 12px; font-size: 16px; color: #ff7b88; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: none;
+  font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer;
+  transition: .2s;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary2), var(--primary));
+  box-shadow: 0 6px 22px rgba(255, 30, 56, 0.28);
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(255, 30, 56, 0.45); }
+.btn:active { transform: translateY(0); }
+.btn-block { width: 100%; }
+.btn-ghost {
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--border);
+  box-shadow: none; color: var(--text);
+}
+.btn-ghost:hover { border-color: var(--border-hover); background: rgba(255,30,56,.08); box-shadow: none; }
+.btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+.btn-danger { background: linear-gradient(135deg, #a8001d, #ff1e38); }
+.err-text { color: var(--danger); font-size: 13px; margin-top: 8px; min-height: 18px; }
 
-  input, button {
-    width: 100%; padding: 10px 12px; margin-bottom: 10px;
-    border-radius: 8px;
-    border: 1px solid #4a161f;
-    background: #120608;
-    color: #f5e6e8;
-    font-size: 14px;
-    outline: none;
-  }
-  input:focus { border-color: #ff3b4e; box-shadow: 0 0 0 2px rgba(255,59,78,0.25); }
+/* ================= APP SHELL ================= */
+#appScreen { display: none; min-height: 100vh; padding-bottom: 84px; }
 
-  button {
-    background: linear-gradient(135deg, #d90429, #ff1e38);
-    border: none;
-    cursor: pointer;
-    font-weight: 700;
-    color: #fff;
-    transition: 0.2s;
-  }
-  button:hover {
-    background: linear-gradient(135deg, #ef233c, #ff4d5e);
-    box-shadow: 0 0 16px rgba(255, 30, 50, 0.55);
-  }
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(10, 3, 5, 0.82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand img { width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 0 10px var(--glow)); flex-shrink: 0; }
+.brand .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand .badge-live {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; color: var(--ok);
+  background: rgba(46,255,143,.1); border: 1px solid rgba(46,255,143,.25);
+  padding: 2px 7px; border-radius: 999px; margin-left: 6px;
+}
+.dot-live { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); animation: blink 1.6s infinite; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 
-  /* ---------- แผงควบคุม ---------- */
-  #panel {
-    display: none;
-    padding: 16px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
+/* Layout Desktop Sidebar */
+.app-body { display: flex; max-width: 1400px; margin: 0 auto; }
 
-  .panel-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  .panel-header img {
-    width: 48px; height: 48px;
-    object-fit: contain;
-    filter: drop-shadow(0 0 10px rgba(255, 45, 65, 0.9));
-  }
-  .panel-header h1 { margin: 0; font-size: 19px; }
+.sidebar {
+  width: 230px; flex-shrink: 0;
+  padding: 18px 12px;
+  border-right: 1px solid var(--border);
+  min-height: calc(100vh - 63px);
+  position: sticky; top: 63px; align-self: flex-start;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  padding: 11px 13px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit; font-size: 14px; font-weight: 500;
+  cursor: pointer; text-align: left;
+  transition: .18s;
+}
+.nav-item:hover { color: var(--text); background: rgba(255,30,56,.07); }
+.nav-item.active {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(255,30,56,.22), rgba(255,30,56,.06));
+  border-color: var(--border-hover);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.nav-item .ico { font-size: 17px; width: 22px; text-align: center; }
+.nav-item .pill {
+  margin-left: auto; font-size: 11px; padding: 1px 7px; border-radius: 999px;
+  background: var(--primary-soft); color: #ff8c99; border: 1px solid var(--border);
+}
 
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+.main { flex: 1; padding: 18px 16px 40px; min-width: 0; }
+.view { display: none; animation: fadeIn .25s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-  th, td {
-    padding: 8px;
-    text-align: left;
-    border-bottom: 1px solid #3a1017;
-    font-size: 12px;
-  }
-  th { color: #ff5c6c; }
+.view-head { margin-bottom: 16px; }
+.view-head h2 { font-size: 19px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.view-head p { font-size: 13px; color: var(--muted); margin-top: 3px; }
 
-  .key {
-    font-family: monospace;
-    color: #ff8fa3;
-    word-break: break-all;
-    text-shadow: 0 0 6px rgba(255, 60, 80, 0.4);
-  }
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.35);
+}
+.card h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: #ff9aa5; display: flex; align-items: center; gap: 6px; }
 
-  .stat {
-    background: #1a0a0d;
-    border: 1px solid #3d1219;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 8px;
-  }
-  .stat b { color: #ff4d5e; }
+/* Stats Grid */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.stat-card {
+  background: linear-gradient(160deg, rgba(42,10,15,.9), rgba(20,6,9,.95));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative; overflow: hidden;
+  transition: .2s;
+}
+.stat-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
+.stat-card::after {
+  content: ""; position: absolute; right: -20px; top: -20px;
+  width: 70px; height: 70px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,30,56,.28), transparent 70%);
+}
+.stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.stat-value { font-size: 26px; font-weight: 700; color: #fff; font-family: 'JetBrains Mono', monospace; }
+.stat-sub { font-size: 11px; color: #ff8c99; margin-top: 4px; }
 
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .badge.ok  { background: #0f2f1e; color: #52ff9b; }
-  .badge.no  { background: #3d0d12; color: #ff6b78; }
-  .badge.exp { background: #3a2b08; color: #ffd93d; }
+/* Two columns */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
-  .ip-item {
-    padding: 6px 0;
-    border-bottom: 1px solid #3a1017;
-    font-size: 12px;
-  }
-  .ip-dot {
-    color: #ff3b4e;
-    text-shadow: 0 0 8px #ff3b4e;
-  }
+/* Create key form */
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.chip {
+  padding: 7px 14px; border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.03);
+  color: var(--muted); font-family: inherit; font-size: 13px; cursor: pointer; transition: .18s;
+}
+.chip:hover, .chip.active {
+  color: #fff; border-color: var(--primary);
+  background: var(--primary-soft); box-shadow: 0 0 12px rgba(255,30,56,.22);
+}
+.label-sm { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 
-  .table-wrap { overflow-x: auto; }
-  #err { color: #ff5c6c; margin: 0; }
+.created-box {
+  margin-top: 14px; padding: 14px;
+  background: rgba(0,0,0,.4);
+  border: 1px dashed var(--border-hover);
+  border-radius: 12px;
+  display: none;
+}
+.created-box.show { display: block; }
+.created-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 11px; margin-top: 8px;
+  background: rgba(255,30,56,.07);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.key-text { font-family: 'JetBrains Mono', monospace; color: #ff9aa5; font-size: 13px; word-break: break-all; }
+
+/* Filters */
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.filter-bar .field { margin-bottom: 0; flex: 1; min-width: 160px; }
+
+/* Table / Key list */
+.key-list { display: flex; flex-direction: column; gap: 10px; }
+.key-row {
+  background: rgba(20, 6, 9, .8);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  transition: .2s;
+}
+.key-row:hover { border-color: var(--border-hover); }
+.key-row-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.key-row-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+.key-row-meta b { color: #ffb3bb; font-weight: 500; }
+
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.badge.ok { background: rgba(46,255,143,.12); color: var(--ok); border: 1px solid rgba(46,255,143,.3); }
+.badge.no { background: rgba(255,77,94,.12); color: var(--danger); border: 1px solid rgba(255,77,94,.3); }
+.badge.exp { background: rgba(255,217,61,.12); color: var(--warn); border: 1px solid rgba(255,217,61,.3); }
+
+.progress { height: 5px; background: rgba(255,255,255,.07); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary2), var(--primary)); box-shadow: 0 0 10px var(--glow); border-radius: 99px; transition: width .5s; }
+
+/* IP Monitor */
+.ip-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; margin-bottom: 8px;
+  background: rgba(20,6,9,.75);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+.ip-left { display: flex; align-items: center; gap: 10px; }
+.ip-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+.ip-dot.offline { background: #555; box-shadow: none; }
+.ip-addr { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+.ip-sub { font-size: 11px; color: var(--muted); }
+
+/* Guide */
+.code-box {
+  background: #090203; border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  color: #ffb3bb; overflow-x: auto; white-space: pre; line-height: 1.55;
+  max-height: 320px; overflow-y: auto;
+}
+.url-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(255,30,56,.08); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; flex-wrap: wrap;
+}
+
+/* Bottom Nav Mobile */
+.bottom-nav {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: rgba(12, 4, 6, 0.94);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, 1fr);
+}
+.bn-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 2px; border: none; background: transparent;
+  color: var(--muted); font-family: inherit; font-size: 10px; cursor: pointer;
+  border-radius: 10px; transition: .18s;
+}
+.bn-item .ico { font-size: 18px; }
+.bn-item.active { color: #fff; background: var(--primary-soft); }
+.bn-item.active .ico { filter: drop-shadow(0 0 8px var(--primary)); }
+
+/* Empty state */
+.empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13px; }
+.empty .big { font-size: 34px; margin-bottom: 8px; opacity: .7; }
+
+/* Toast */
+#toastWrap { position: fixed; top: 74px; right: 14px; z-index: 100; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: #1c080b; border: 1px solid var(--border-hover);
+  color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 13px;
+  box-shadow: 0 8px 26px rgba(0,0,0,.5), 0 0 18px rgba(255,30,56,.18);
+  animation: toastIn .25s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(0,0,0,.7); backdrop-filter: blur(5px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  width: 100%; max-width: 380px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border-hover);
+  border-radius: 16px; padding: 22px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(255,30,56,.2);
+}
+.modal h3 { font-size: 16px; margin-bottom: 8px; }
+.modal p { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+.modal-actions { display: flex; gap: 10px; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .bottom-nav { display: grid; }
+  .main { padding: 14px 12px 30px; }
+  .brand .title { font-size: 13.5px; }
+  .form-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-value { font-size: 21px; }
+}
 </style>
 </head>
 <body>
 
-<!-- ============ หน้าล็อกอิน ============ -->
-<div id="login">
-  <div class="card">
-    <img class="logo-login"
-         src="https://i.postimg.cc/t490LMMs/file-00000000554c8207b9edb9235737a883.png"
-         alt="Vexor Logo">
-    <h1>🔐 แผงควบคุมผู้พัฒนาของ Vexor</h1>
-    <input id="u" placeholder="Username" autocomplete="off">
-    <input id="p" type="password" placeholder="Password">
-    <button onclick="doLogin()">เข้าสู่ระบบ</button>
-    <p id="err"></p>
+<!-- ==================== LOGIN ==================== -->
+<div id="loginScreen">
+  <div class="login-card">
+    <img class="login-logo" src="https://i.postimg.cc/t490LMMs/file-00000000554c8207b9edb9235737a883.png" alt="Vexor">
+    <h1>แผงควบคุมผู้พัฒนาของ Vexor</h1>
+    <p class="sub">Vexor Developer Control Panel</p>
+    <input id="loginUser" class="field" placeholder="ชื่อผู้ใช้" autocomplete="username">
+    <input id="loginPass" class="field" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+    <button class="btn btn-block" onclick="doLogin()">🔓 เข้าสู่ระบบ</button>
+    <div id="loginErr" class="err-text"></div>
   </div>
 </div>
 
-<!-- ============ แผงควบคุม ============ -->
-<div id="panel">
-  <div class="panel-header">
-    <img src="https://i.postimg.cc/t490LMMs/file-00000000554c8207b9edb9235737a883.png"
-         alt="Vexor Logo">
-    <h1>📊 แผงควบคุมผู้พัฒนาของ Vexor</h1>
+<!-- ==================== APP ==================== -->
+<div id="appScreen">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="https://i.postimg.cc/t490LMMs/file-00000000554c8207b9edb9235737a883.png" alt="Vexor">
+      <div class="title">
+        แผงควบคุมผู้พัฒนาของ Vexor
+        <span class="badge-live"><span class="dot-live"></span> LIVE</span>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">ออกจากระบบ</button>
+  </header>
+
+  <div class="app-body">
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard', this)">
+        <span class="ico">📊</span> ภาพรวม
+      </button>
+      <button class="nav-item" data-view="create" onclick="switchView('create', this)">
+        <span class="ico">➕</span> สร้างคีย์
+      </button>
+      <button class="nav-item" data-view="keys" onclick="switchView('keys', this)">
+        <span class="ico">🔑</span> จัดการคีย์
+        <span class="pill" id="pillKeys">0</span>
+      </button>
+      <button class="nav-item" data-view="ips" onclick="switchView('ips', this)">
+        <span class="ico">🌐</span> ระบบ IP & สถิติ
+        <span class="pill" id="pillIps">0</span>
+      </button>
+      <button class="nav-item" data-view="guide" onclick="switchView('guide', this)">
+        <span class="ico">📜</span> คู่มือสคริปต์
+      </button>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+
+      <!-- ===== VIEW: DASHBOARD ===== -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-head">
+          <h2>📊 ภาพรวมระบบ</h2>
+          <p>สรุปสถานะคีย์และการใช้งานแบบเรียลไทม์</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">คีย์ทั้งหมด</div>
+            <div class="stat-value" id="statTotalKeys">0</div>
+            <div class="stat-sub" id="statTotalKeysSub">ในระบบ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">คีย์ที่กำลังใช้งาน</div>
+            <div class="stat-value" id="statActiveKeys">0</div>
+            <div class="stat-sub">ยังไม่หมดอายุ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">ผู้ใช้ที่กำลังรัน</div>
+            <div class="stat-value" id="statOnlineUsers">0</div>
+            <div class="stat-sub">heartbeat ล่าสุด</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">IP ทั้งหมดที่เคยรัน</div>
+            <div class="stat-value" id="statTotalIps">0</div>
+            <div class="stat-sub">สะสม</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>🌐 IP ที่กำลังรันอยู่ตอนนี้</h3>
+            <div id="dashIpList"><div class="empty"><div class="big">📡</div>ยังไม่มีผู้ใช้รันสคริปต์</div></div>
+          </div>
+          <div class="card">
+            <h3>🔑 คีย์ล่าสุด</h3>
+            <div id="dashRecentKeys"><div class="empty"><div class="big">🔑</div>ยังไม่มีคีย์ในระบบ</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: CREATE ===== -->
+      <section class="view" id="view-create">
+        <div class="view-head">
+          <h2>➕ สร้างคีย์ใหม่</h2>
+          <p>สุ่มคีย์ไม่ซ้ำกัน พร้อมกำหนดอายุการใช้งานแยกแต่ละคีย์</p>
+        </div>
+
+        <div class="card">
+          <h3>ตั้งค่ารายละเอียดคีย์</h3>
+          <span class="label-sm">อายุคีย์ (วัน) — เลือกด่วน</span>
+          <div class="chip-row" id="dayChips">
+            <button class="chip" onclick="pickDays(1, this)">1 วัน</button>
+            <button class="chip active" onclick="pickDays(7, this)">7 วัน</button>
+            <button class="chip" onclick="pickDays(15, this)">15 วัน</button>
+            <button class="chip" onclick="pickDays(30, this)">30 วัน</button>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <span class="label-sm">จำนวนวัน (กำหนดเอง)</span>
+              <input id="inpDays" class="field" type="number" min="1" value="7" oninput="clearChipActive()">
+            </div>
+            <div>
+              <span class="label-sm">จำนวนคีย์ที่จะสร้าง</span>
+              <input id="inpCount" class="field" type="number" min="1" max="100" value="1">
+            </div>
+          </div>
+
+          <button class="btn btn-block" onclick="createKeys()">⚡ สร้างคีย์ทันที</button>
+
+          <div class="created-box" id="createdBox">
+            <h3 style="margin-bottom:6px;">✅ สร้างคีย์สำเร็จ — คัดลอกเก็บไว้</h3>
+            <div id="createdList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: KEYS ===== -->
+      <section class="view" id="view-keys">
+        <div class="view-head">
+          <h2>🔑 จัดการคีย์ทั้งหมด</h2>
+          <p>ค้นหา กรองสถานะ ดู IP ที่ล็อก และเวลาคงเหลือแบบนับถอยหลัง</p>
+        </div>
+
+        <div class="card">
+          <div class="filter-bar">
+            <input id="keySearch" class="field" placeholder="🔍 ค้นหาคีย์ หรือ IP..." oninput="renderKeys()">
+            <select id="keyFilter" class="field" style="max-width:190px;" onchange="renderKeys()">
+              <option value="all">ทุกสถานะ</option>
+              <option value="active">กำลังใช้งาน</option>
+              <option value="unused">ยังไม่ถูกใช้</option>
+              <option value="expired">หมดอายุ</option>
+            </select>
+          </div>
+          <div id="keyList" class="key-list">
+            <div class="empty"><div class="big">🔑</div>ยังไม่มีคีย์</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: IPS ===== -->
+      <section class="view" id="view-ips">
+        <div class="view-head">
+          <h2>🌐 ระบบ IP & สถิติสด</h2>
+          <p>ตรวจสอบ IP ที่รันสคริปต์ จำนวนครั้ง heartbeat และสถานะออนไลน์</p>
+        </div>
+
+        <div class="card">
+          <h3>🟢 กำลังออนไลน์ (heartbeat ภายใน 60 วินาที)</h3>
+          <div id="liveIpList"><div class="empty"><div class="big">📡</div>ไม่มีผู้ใช้ที่กำลังรัน</div></div>
+        </div>
+
+        <div class="card">
+          <h3>🗂️ ประวัติ IP ทั้งหมดที่เคยรัน</h3>
+          <div id="allIpList"><div class="empty"><div class="big">🌐</div>ยังไม่มีข้อมูล IP</div></div>
+        </div>
+      </section>
+
+      <!-- ===== VIEW: GUIDE ===== -->
+      <section class="view" id="view-guide">
+        <div class="view-head">
+          <h2>📜 คู่มือการนำสคริปต์ไปใช้</h2>
+          <p>คัดลอก URL และโค้ด Lua ไปใช้กับ Executor ได้ทันที</p>
+        </div>
+
+        <div class="card">
+          <h3>🔗 URL เซิร์ฟเวอร์ของคุณ</h3>
+          <div class="url-box">
+            <span class="mono" id="serverUrlText">https://...</span>
+            <button class="btn btn-sm" onclick="copyText(document.getElementById('serverUrlText').textContent, 'คัดลอก URL แล้ว')">📋 คัดลอก URL</button>
+          </div>
+          <p style="font-size:12px;color:var(--muted);">นำ URL นี้ไปใส่ในตัวแปร <span class="mono">SERVER_URL</span> ในโค้ดฝั่งสคริปต์</p>
+        </div>
+
+        <div class="card">
+          <h3>🎮 โค้ดฝั่งสคริปต์ (vexor.lua)</h3>
+          <div class="url-box">
+            <span style="font-size:12px;color:var(--muted);">คัดลอกโค้ดทั้งหมดไปวางใน Executor แล้วแก้ <span class="mono">KEY</span></span>
+            <button class="btn btn-sm" onclick="copyScript()">📋 คัดลอกโค้ด Lua</button>
+          </div>
+          <div class="code-box" id="luaCodeBox"></div>
+        </div>
+      </section>
+
+    </main>
   </div>
 
-  <div class="grid">
-    <div class="card">
-      <h2>🔑 สร้างคีย์</h2>
-      <input id="days"  type="number" placeholder="จำนวนวัน" value="7">
-      <input id="count" type="number" placeholder="จำนวนคีย์" value="1">
-      <button onclick="createKeys()">สร้างคีย์</button>
-      <div id="created" style="margin-top:8px;font-size:12px;"></div>
-    </div>
+  <!-- Bottom Nav Mobile -->
+  <nav class="bottom-nav">
+    <button class="bn-item active" data-view="dashboard" onclick="switchView('dashboard', this)">
+      <span class="ico">📊</span> ภาพรวม
+    </button>
+    <button class="bn-item" data-view="create" onclick="switchView('create', this)">
+      <span class="ico">➕</span> สร้างคีย์
+    </button>
+    <button class="bn-item" data-view="keys" onclick="switchView('keys', this)">
+      <span class="ico">🔑</span> คีย์
+    </button>
+    <button class="bn-item" data-view="ips" onclick="switchView('ips', this)">
+      <span class="ico">🌐</span> IP
+    </button>
+    <button class="bn-item" data-view="guide" onclick="switchView('guide', this)">
+      <span class="ico">📜</span> คู่มือ
+    </button>
+  </nav>
+</div>
 
-    <div class="card">
-      <h2>🌐 สถิติสด</h2>
-      <div class="stat">👥 ผู้ใช้ที่รันสคริป: <b id="userCount">0</b></div>
-      <div class="stat">🌐 IP ที่รัน: <b id="ipCount">0</b></div>
-      <div id="ipList" style="margin-top:10px;"></div>
-    </div>
-  </div>
+<!-- Toast -->
+<div id="toastWrap"></div>
 
-  <div class="card" style="margin-top:16px;">
-    <h2>📋 รายการคีย์ทั้งหมด</h2>
-    <button onclick="loadKeys()" style="width:auto;padding:6px 12px;">รีเฟรช</button>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>คีย์</th><th>สถานะ</th><th>IP ที่ล็อก</th>
-            <th>เวลาที่เหลือ</th><th>สร้างเมื่อ</th>
-          </tr>
-        </thead>
-        <tbody id="keyRows"></tbody>
-      </table>
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <h3 id="modalTitle">ยืนยันการทำรายการ?</h3>
+    <p id="modalDesc">คุณต้องการลบคีย์นี้ออกจากระบบใช่หรือไม่</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-block" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-danger btn-block" id="modalOkBtn">ยืนยันลบ</button>
     </div>
   </div>
 </div>
 
 <script>
-let token = '';
-const origFetch = window.fetch;
+// ================= STATE =================
+let token = sessionStorage.getItem('vexor_token') || '';
+let allKeys = [];
+let allStats = null;
+let confirmCallback = null;
+
+const origFetch = window.fetch.bind(window);
 window.fetch = (url, opts = {}) => {
-  opts.headers = { ...opts.headers, 'Authorization': token };
+  opts.headers = Object.assign({}, opts.headers, {
+    'Authorization': token || ''
+  });
   return origFetch(url, opts);
 };
 
+// ================= HELPERS =================
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = '.3s'; }, 2200);
+  setTimeout(() => el.remove(), 2600);
+}
+function copyText(text, msg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(msg || 'คัดลอกแล้ว')).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(msg || 'คัดลอกแล้ว'); } catch { toast('คัดลอกไม่สำเร็จ'); }
+  ta.remove();
+}
+function fmtDate(ts) {
+  if (!ts) return '-';
+  return new Date(ts).toLocaleString('th-TH', { day:'2-digit', month:'short', year:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+function fmtRemain(ms) {
+  if (ms == null) return 'ยังไม่เริ่ม';
+  if (ms <= 0) return 'หมดอายุแล้ว';
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (d > 0) return `${d} วัน ${h} ชม. ${m} นาที`;
+  if (h > 0) return `${h} ชม. ${m} นาที ${sec} วิ`;
+  return `${m} นาที ${sec} วิ`;
+}
+function openConfirm(title, desc, onOk) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalDesc').textContent = desc;
+  confirmCallback = onOk;
+  document.getElementById('confirmModal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('show');
+  confirmCallback = null;
+}
+document.getElementById('modalOkBtn').addEventListener('click', () => {
+  if (confirmCallback) confirmCallback();
+  closeModal();
+});
+
+// ================= AUTH =================
 async function doLogin() {
-  const uVal = document.getElementById('u').value;
-  const pVal = document.getElementById('p').value;
-  const r = await origFetch('/api/login', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({username: uVal, password: pVal})
-  });
-  const d = await r.json();
-  if (d.ok) {
-    token = d.token;
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('panel').style.display = 'block';
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginErr');
+  errEl.textContent = '';
+  try {
+    const r = await origFetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const d = await r.json();
+    if (d.ok) {
+      token = d.token;
+      sessionStorage.setItem('vexor_token', token);
+      enterApp();
+    } else {
+      errEl.textContent = d.error || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง';
+    }
+  } catch (e) {
+    errEl.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง';
+  }
+}
+function enterApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  document.getElementById('serverUrlText').textContent = window.location.origin;
+  renderLuaCode();
+  loadKeys();
+  loadStats();
+  clearInterval(window._statsTimer);
+  clearInterval(window._keysTimer);
+  clearInterval(window._tickTimer);
+  window._statsTimer = setInterval(loadStats, 3000);
+  window._keysTimer = setInterval(loadKeys, 10000);
+  window._tickTimer = setInterval(tickCountdowns, 1000);
+}
+function logout() {
+  sessionStorage.removeItem('vexor_token');
+  token = '';
+  location.reload();
+}
+
+// ================= NAVIGATION =================
+function switchView(view, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.querySelectorAll('.nav-item, .bn-item').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`[data-view="${view}"]`).forEach(b => b.classList.add('active'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ================= CREATE KEYS =================
+function pickDays(d, el) {
+  document.getElementById('inpDays').value = d;
+  document.querySelectorAll('#dayChips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+function clearChipActive() {
+  document.querySelectorAll('#dayChips .chip').forEach(c => c.classList.remove('active'));
+}
+async function createKeys() {
+  const days = Number(document.getElementById('inpDays').value);
+  const count = Number(document.getElementById('inpCount').value);
+  if (!days || days < 1) return toast('กรุณาใส่อย่างน้อย 1 วัน');
+  if (!count || count < 1 || count > 100) return toast('จำนวนคีย์ต้องอยู่ 1-100');
+
+  try {
+    const r = await fetch('/api/keys/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ days, count })
+    });
+    const d = await r.json();
+    if (!d.ok) return toast('❌ ' + (d.error || 'สร้างคีย์ไม่สำเร็จ'));
+
+    const box = document.getElementById('createdBox');
+    box.classList.add('show');
+    document.getElementById('createdList').innerHTML = d.keys.map(k => `
+      <div class="created-item">
+        <span class="key-text">${esc(k)}</span>
+        <button class="btn btn-sm" onclick="copyText('${esc(k)}', 'คัดลอกคีย์แล้ว')">📋 คัดลอก</button>
+      </div>
+    `).join('');
+    toast('✅ สร้างคีย์สำเร็จ ' + d.keys.length + ' รายการ');
     loadKeys();
     loadStats();
-    setInterval(loadStats, 3000);
-    setInterval(loadKeys, 10000);
-  } else {
-    document.getElementById('err').textContent = 'ชื่อหรือรหัสผ่านไม่ถูกต้อง';
+  } catch (e) {
+    toast('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
   }
 }
 
-async function createKeys() {
-  const r = await fetch('/api/keys/create', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      days: +document.getElementById('days').value,
-      count: +document.getElementById('count').value
-    })
-  });
-  const d = await r.json();
-  if (d.ok) {
-    document.getElementById('created').innerHTML =
-      '✅ สร้างแล้ว:<br>' +
-      d.keys.map(k => '<span class="key">' + k + '</span>').join('<br>');
-    loadKeys();
-  } else {
-    document.getElementById('created').innerHTML =
-      '❌ ' + (d.error || 'ผิดพลาด');
-  }
-}
-
-function fmtTime(ms) {
-  if (ms == null) return '-';
-  if (ms <= 0) return 'หมดอายุ';
-  const s = Math.floor(ms/1000);
-  return Math.floor(s/86400) + 'วัน ' +
-         Math.floor((s%86400)/3600) + 'ชม. ' +
-         Math.floor((s%3600)/60) + 'นาที';
-}
-
+// ================= LOAD KEYS =================
 async function loadKeys() {
-  const r = await fetch('/api/keys');
-  const d = await r.json();
-  if (!d.ok) return;
-  document.getElementById('keyRows').innerHTML = d.keys.map(k => {
-    let b = '<span class="badge no">ยังไม่ใช้</span>';
-    if (k.activated && k.remainingMs > 0)
-      b = '<span class="badge ok">ใช้งาน</span>';
-    else if (k.activated)
-      b = '<span class="badge exp">หมดอายุ</span>';
-    return '<tr>' +
-      '<td class="key">' + k.key + '</td>' +
-      '<td>' + b + '</td>' +
-      '<td>' + (k.lockedIp || '-') + '</td>' +
-      '<td>' + fmtTime(k.remainingMs) + '</td>' +
-      '<td>' + new Date(k.createdAt).toLocaleString('th-TH') + '</td>' +
-    '</tr>';
+  try {
+    const r = await fetch('/api/keys');
+    const d = await r.json();
+    if (!d.ok) return;
+    allKeys = d.keys || [];
+    document.getElementById('pillKeys').textContent = allKeys.length;
+    updateDashboardKeys();
+    renderKeys();
+  } catch {}
+}
+
+function keyStatus(k) {
+  if (!k.activated) return 'unused';
+  if (k.expiresAt && Date.now() > k.expiresAt) return 'expired';
+  return 'active';
+}
+function keyRemainMs(k) {
+  if (!k.activated) return null;
+  return Math.max(0, (k.expiresAt || 0) - Date.now());
+}
+function keyProgress(k) {
+  if (!k.activated || !k.activatedAt || !k.expiresAt) return 0;
+  const total = k.expiresAt - k.activatedAt;
+  if (total <= 0) return 0;
+  const left = Math.max(0, k.expiresAt - Date.now());
+  return Math.max(0, Math.min(100, (left / total) * 100));
+}
+
+function renderKeys() {
+  const q = (document.getElementById('keySearch').value || '').toLowerCase().trim();
+  const filter = document.getElementById('keyFilter').value;
+  let list = allKeys.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+  list = list.filter(k => {
+    const st = keyStatus(k);
+    if (filter !== 'all' && st !== filter) return false;
+    if (q) {
+      const hay = (k.key + ' ' + (k.lockedIp || '')).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const box = document.getElementById('keyList');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty"><div class="big">🔍</div>ไม่พบคีย์ที่ตรงกับเงื่อนไข</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(k => {
+    const st = keyStatus(k);
+    const badge = st === 'active'
+      ? '<span class="badge ok">● กำลังใช้งาน</span>'
+      : st === 'expired'
+        ? '<span class="badge exp">● หมดอายุ</span>'
+        : '<span class="badge no">● ยังไม่ถูกใช้</span>';
+    const remain = keyRemainMs(k);
+    const prog = keyProgress(k);
+    return `
+      <div class="key-row" data-key="${esc(k.key)}">
+        <div class="key-row-top">
+          <span class="key-text">${esc(k.key)}</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${badge}
+            <button class="btn btn-ghost btn-sm" onclick="copyText('${esc(k.key)}', 'คัดลอกคีย์แล้ว')">📋</button>
+            <button class="btn btn-danger btn-sm" onclick="askDelete('${esc(k.key)}')">🗑️</button>
+          </div>
+        </div>
+        <div class="key-row-meta">
+          <span>📅 สร้าง: <b>${fmtDate(k.createdAt)}</b></span>
+          <span>⏳ อายุ: <b>${k.days} วัน</b></span>
+          <span>🌐 IP ล็อก: <b class="mono">${esc(k.lockedIp || 'ยังไม่มี')}</b></span>
+          <span>⏱️ เหลือ: <b class="remain-txt" data-expires="${k.expiresAt || ''}" data-activated="${k.activated ? 1 : 0}">${fmtRemain(remain)}</b></span>
+        </div>
+        ${k.activated ? `<div class="progress"><div class="progress-bar remain-bar" data-progress-key="${esc(k.key)}" style="width:${prog}%"></div></div>` : ''}
+      </div>
+    `;
   }).join('');
 }
 
-async function loadStats() {
-  const r = await fetch('/api/stats');
-  const d = await r.json();
-  if (!d.ok) return;
-  document.getElementById('userCount').textContent = d.totalUsers;
-  document.getElementById('ipCount').textContent = d.activeIps.length;
-  document.getElementById('ipList').innerHTML =
-    d.activeIps.map(ip =>
-      '<div class="ip-item">🌐 ' + ip.ip +
-      ' <span class="ip-dot">●</span> (' + ip.count + ' ครั้ง)</div>'
-    ).join('') ||
-    '<div style="color:#8a5a60;font-size:12px;">ไม่มีผู้ใช้</div>';
+function tickCountdowns() {
+  document.querySelectorAll('.remain-txt').forEach(el => {
+    const exp = Number(el.dataset.expires || 0);
+    const act = el.dataset.activated === '1';
+    if (!act || !exp) {
+      el.textContent = 'ยังไม่เริ่ม';
+      return;
+    }
+    const ms = exp - Date.now();
+    el.textContent = fmtRemain(ms);
+  });
+  document.querySelectorAll('.remain-bar').forEach(el => {
+    const key = el.getAttribute('data-progress-key');
+    const k = allKeys.find(x => x.key === key);
+    if (k) el.style.width = keyProgress(k) + '%';
+  });
 }
 
-document.getElementById('p').addEventListener('keypress',
-  e => { if (e.key === 'Enter') doLogin(); });
+function askDelete(key) {
+  openConfirm('ลบคีย์นี้?', 'คีย์ ' + key + ' จะถูกลบออกจากฐานข้อมูลถาวร', async () => {
+    try {
+      const r = await fetch('/api/keys/' + encodeURIComponent(key), { method: 'DELETE' });
+      const d = await r.json();
+      if (d.ok) {
+        toast('🗑️ ลบคีย์แล้ว');
+        loadKeys();
+        loadStats();
+      } else {
+        toast('❌ ' + (d.error || 'ลบไม่สำเร็จ'));
+      }
+    } catch {
+      toast('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
+    }
+  });
+}
+
+// ================= LOAD STATS / IP =================
+async function loadStats() {
+  try {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    if (!d.ok) return;
+    allStats = d;
+
+    document.getElementById('statOnlineUsers').textContent = d.totalUsers || 0;
+    document.getElementById('pillIps').textContent = (d.activeIps || []).length;
+
+    // Dashboard IP List
+    const dashIp = document.getElementById('dashIpList');
+    if (!d.activeIps || !d.activeIps.length) {
+      dashIp.innerHTML = '<div class="empty"><div class="big">📡</div>ยังไม่มีผู้ใช้รันสคริปต์</div>';
+    } else {
+      dashIp.innerHTML = d.activeIps.map(ip => `
+        <div class="ip-item">
+          <div class="ip-left">
+            <span class="ip-dot"></span>
+            <div>
+              <div class="ip-addr">${esc(ip.ip)}</div>
+              <div class="ip-sub">heartbeat ล่าสุด ${fmtDate(ip.lastSeen)}</div>
+            </div>
+          </div>
+          <span class="badge ok">${ip.count} ครั้ง</span>
+        </div>
+      `).join('');
+    }
+
+    // IP View
+    const liveBox = document.getElementById('liveIpList');
+    if (!d.activeIps || !d.activeIps.length) {
+      liveBox.innerHTML = '<div class="empty"><div class="big">📡</div>ไม่มีผู้ใช้ที่กำลังรัน</div>';
+    } else {
+      liveBox.innerHTML = d.activeIps.map(ip => `
+        <div class="ip-item">
+          <div class="ip-left">
+            <span class="ip-dot"></span>
+            <div>
+              <div class="ip-addr">${esc(ip.ip)}</div>
+              <div class="ip-sub">ออนไลน์ • ${fmtDate(ip.lastSeen)}</div>
+            </div>
+          </div>
+          <span class="badge ok">${ip.count} ครั้ง</span>
+        </div>
+      `).join('');
+    }
+
+    // All IP (from keys lockedIp + activeIps)
+    const ipMap = {};
+    allKeys.forEach(k => {
+      if (k.lockedIp) {
+        if (!ipMap[k.lockedIp]) ipMap[k.lockedIp] = { ip: k.lockedIp, keys: 0, online: false };
+        ipMap[k.lockedIp].keys++;
+      }
+    });
+    (d.activeIps || []).forEach(x => {
+      if (!ipMap[x.ip]) ipMap[x.ip] = { ip: x.ip, keys: 0, online: true };
+      ipMap[x.ip].online = true;
+    });
+    const allIpArr = Object.values(ipMap);
+    const allBox = document.getElementById('allIpList');
+    if (!allIpArr.length) {
+      allBox.innerHTML = '<div class="empty"><div class="big">🌐</div>ยังไม่มีข้อมูล IP</div>';
+    } else {
+      allBox.innerHTML = allIpArr.map(x => `
+        <div class="ip-item">
+          <div class="ip-left">
+            <span class="ip-dot ${x.online ? '' : 'offline'}"></span>
+            <div>
+              <div class="ip-addr">${esc(x.ip)}</div>
+              <div class="ip-sub">${x.online ? 'กำลังออนไลน์' : 'ออฟไลน์'} • ล็อกอยู่กับ ${x.keys} คีย์</div>
+            </div>
+          </div>
+          <span class="badge ${x.online ? 'ok' : 'no'}">${x.online ? 'LIVE' : 'OFF'}</span>
+        </div>
+      `).join('');
+    }
+  } catch {}
+}
+
+function updateDashboardKeys() {
+  const now = Date.now();
+  const total = allKeys.length;
+  const active = allKeys.filter(k => k.activated && k.expiresAt && now < k.expiresAt).length;
+  document.getElementById('statTotalKeys').textContent = total;
+  document.getElementById('statActiveKeys').textContent = active;
+  document.getElementById('statTotalIps').textContent = Object.keys(allStats && allStats.activeIps ? Object.fromEntries(allStats.activeIps.map(x=>[x.ip,1])) : {}).length || getUniqueLockedIps();
+
+  const recent = allKeys.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
+  const box = document.getElementById('dashRecentKeys');
+  if (!recent.length) {
+    box.innerHTML = '<div class="empty"><div class="big">🔑</div>ยังไม่มีคีย์ในระบบ</div>';
+  } else {
+    box.innerHTML = recent.map(k => {
+      const st = keyStatus(k);
+      const b = st === 'active' ? '<span class="badge ok">ใช้งาน</span>' : st === 'expired' ? '<span class="badge exp">หมดอายุ</span>' : '<span class="badge no">ยังไม่ใช้</span>';
+      return `
+        <div class="ip-item">
+          <div>
+            <div class="key-text" style="font-size:12px;">${esc(k.key)}</div>
+            <div class="ip-sub">${fmtDate(k.createdAt)} • ${k.days} วัน</div>
+          </div>
+          ${b}
+        </div>
+      `;
+    }).join('');
+  }
+}
+function getUniqueLockedIps() {
+  const set = new Set();
+  allKeys.forEach(k => { if (k.lockedIp) set.add(k.lockedIp); });
+  return set.size;
+}
+
+// ================= LUA SCRIPT CODE =================
+function getLuaCode() {
+  const origin = window.location.origin;
+  return `-- ============================================
+-- Vexor Script ฝั่งผู้ใช้ (Lua / Roblox)
+-- ============================================
+local CONFIG = {
+    SERVER_URL = "${origin}",
+    KEY        = "ใส่คีย์ที่สร้างจากเว็บตรงนี้"
+}
+
+local HttpService = game:GetService("HttpService")
+
+local function getIP()
+    local ok, res = pcall(function()
+        return game:HttpGet("https://api.ipify.org")
+    end)
+    if ok and res and #res < 64 and #res > 0 then
+        return res:gsub("%s+", "")
+    end
+    return "0.0.0.0"
+end
+
+local function postJSON(path, body)
+    local url  = CONFIG.SERVER_URL .. path
+    local json = HttpService:JSONEncode(body)
+    local reqFunc = (syn and syn.request) or (http and http.request) or http_request or request
+    if reqFunc then
+        local ok, res = pcall(function()
+            return reqFunc({
+                Url = url,
+                Method = "POST",
+                Headers = { ["Content-Type"] = "application/json" },
+                Body = json
+            })
+        end)
+        if ok and res and res.Body then
+            return res.Body
+        end
+    end
+    local ok, res = pcall(function()
+        return game:HttpPost(url, json, Enum.HttpContentType.ApplicationJson)
+    end)
+    if ok then return res end
+    return nil
+end
+
+local ip = getIP()
+print("[Vexor] IP ของคุณ: " .. ip)
+
+local response = postJSON("/api/script/check", {
+    key = CONFIG.KEY,
+    ip  = ip
+})
+
+if not response then
+    warn("[Vexor] ❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้")
+    return
+end
+
+local data = HttpService:JSONDecode(response)
+if not data.ok then
+    warn("[Vexor] ❌ " .. tostring(data.error))
+    return
+end
+
+print("[Vexor] ✅ คีย์ถูกต้อง | IP ที่ล็อก: " .. tostring(data.lockedIp))
+print(string.format("[Vexor] ⏳ เหลือเวลา %.2f วัน", (data.remainingMs or 0) / 86400000))
+
+while task.wait(30) do
+    local r = postJSON("/api/script/check", {
+        key = CONFIG.KEY,
+        ip  = ip
+    })
+    if r then
+        local d = HttpService:JSONDecode(r)
+        if not d.ok then
+            warn("[Vexor] ❌ " .. tostring(d.error))
+            break
+        end
+        print(string.format("[Vexor] ⏳ เหลือ %.2f วัน", (d.remainingMs or 0) / 86400000))
+    end
+end`;
+}
+function renderLuaCode() {
+  document.getElementById('luaCodeBox').textContent = getLuaCode();
+}
+function copyScript() {
+  copyText(getLuaCode(), 'คัดลอกโค้ด Lua แล้ว');
+}
+
+// ================= INIT =================
+document.getElementById('loginPass').addEventListener('keypress', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+if (token) {
+  enterApp();
+} else {
+  document.getElementById('loginScreen').style.display = 'flex';
+}
 </script>
 </body>
 </html>
