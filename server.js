@@ -1,55 +1,97 @@
 // ============================================
-// Vexor Panel99 - GitHub as Database
+// Vexor Panel99 - GitHub as Database (Stable Version)
 // ไฟล์นี้ = ฐานข้อมูล + ระบบ IP + ตัวนับเวลา + API
 // ============================================
 const express = require('express');
-const { Octokit } = require('@octokit/rest');
+const path = require('path');
 const app = express();
 
 app.use(express.json({ limit: '2mb' }));
 
-// ---------- ตั้งค่า GitHub ----------
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const GITHUB_OWNER = process.env.GITHUB_OWNER;
-const GITHUB_REPO  = process.env.GITHUB_REPO || 'vexor-panel99';
-const DB_PATH      = 'db.json';
-const BRANCH       = process.env.GITHUB_BRANCH || 'main';
+// ---------- กันเซิร์ฟเวอร์แครช ----------
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled Rejection:', err);
+});
 
-const octokit = new Octokit({ auth: GITHUB_TOKEN });
+// ---------- ตั้งค่า GitHub ----------
+const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || '').trim();
+const GITHUB_OWNER = (process.env.GITHUB_OWNER || '').trim();
+const GITHUB_REPO  = (process.env.GITHUB_REPO || 'vexor-panel99').trim();
+const DB_PATH      = 'db.json';
+const BRANCH       = (process.env.GITHUB_BRANCH || 'main').trim();
+
+const ghHeaders = () => ({
+  'Authorization': `Bearer ${GITHUB_TOKEN}`,
+  'Accept': 'application/vnd.github+json',
+  'User-Agent': 'vexor-panel99',
+  'Content-Type': 'application/json',
+  'Cache-Control': 'no-cache'
+});
 
 // ---------- โหลด db.json จาก GitHub ----------
 async function loadDB() {
-  try {
-    const { data } = await octokit.repos.getContent({
-      owner: GITHUB_OWNER, repo: GITHUB_REPO,
-      path: DB_PATH, ref: BRANCH
-    });
-    const content = Buffer.from(data.content, 'base64').toString('utf8');
-    return { db: JSON.parse(content), sha: data.sha };
-  } catch (e) {
-    if (e.status === 404) return { db: { keys: [], ips: {} }, sha: null };
-    throw e;
+  if (!GITHUB_TOKEN || !GITHUB_OWNER) {
+    throw new Error('ยังไม่ได้ตั้งค่า GITHUB_TOKEN หรือ GITHUB_OWNER บน Render');
   }
+
+  const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${DB_PATH}?ref=${BRANCH}&t=${Date.now()}`;
+  const res = await fetch(url, { headers: ghHeaders() });
+
+  if (res.status === 404) {
+    return { db: { keys: [], ips: {} }, sha: null };
+  }
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`GitHub loadDB error ${res.status}: ${text}`);
+  }
+
+  const data = await res.json();
+  const content = Buffer.from(data.content, 'base64').toString('utf8');
+  let db;
+  try {
+    db = JSON.parse(content);
+  } catch {
+    db = { keys: [], ips: {} };
+  }
+  if (!db.keys) db.keys = [];
+  if (!db.ips) db.ips = {};
+
+  return { db, sha: data.sha };
 }
 
 // ---------- บันทึก db.json กลับ GitHub ----------
 async function saveDB(db, sha) {
-  await octokit.repos.createOrUpdateFileContents({
-    owner: GITHUB_OWNER, repo: GITHUB_REPO,
-    path: DB_PATH, branch: BRANCH,
+  const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${DB_PATH}`;
+  const body = {
     message: 'update db ' + new Date().toISOString(),
     content: Buffer.from(JSON.stringify(db, null, 2)).toString('base64'),
-    sha: sha || undefined
+    branch: BRANCH
+  };
+  if (sha) body.sha = sha;
+
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: ghHeaders(),
+    body: JSON.stringify(body)
   });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`GitHub saveDB error ${res.status}: ${text}`);
+  }
 }
 
 // ---------- ล็อกอิน Vexor / Vexor ----------
 app.post('/api/login', (req, res) => {
-  const { username, password } = req.body;
-  if (username === 'Vexor' && password === 'Vexor')
+  const { username, password } = req.body || {};
+  if (username === 'Vexor' && password === 'Vexor') {
     res.json({ ok: true, token: 'vexor-admin' });
-  else
+  } else {
     res.status(401).json({ ok: false, error: 'ชื่อหรือรหัสไม่ถูกต้อง' });
+  }
 });
 
 function auth(req, res, next) {
@@ -63,15 +105,17 @@ app.post('/api/keys/create', auth, async (req, res) => {
     const { days, count } = req.body;
     const { db, sha } = await loadDB();
     const created = [];
-    for (let i = 0; i < count; i++) {
+
+    for (let i = 0; i < Number(count || 1); i++) {
       let key;
       do {
         key = 'VX-' + Math.random().toString(36).slice(2, 10).toUpperCase()
                   + '-' + Math.random().toString(36).slice(2, 10).toUpperCase();
       } while (db.keys.some(k => k.key === key));
+
       db.keys.push({
         key,
-        days: Number(days),
+        days: Number(days || 1),
         createdAt: Date.now(),
         activated: false,
         activatedAt: null,
@@ -81,9 +125,11 @@ app.post('/api/keys/create', auth, async (req, res) => {
       });
       created.push(key);
     }
+
     await saveDB(db, sha);
     res.json({ ok: true, keys: created });
   } catch (e) {
+    console.error('create keys error:', e);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
@@ -99,6 +145,7 @@ app.get('/api/keys', auth, async (req, res) => {
     }));
     res.json({ ok: true, keys });
   } catch (e) {
+    console.error('get keys error:', e);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
@@ -111,31 +158,38 @@ app.delete('/api/keys/:key', auth, async (req, res) => {
     await saveDB(db, sha);
     res.json({ ok: true });
   } catch (e) {
+    console.error('delete key error:', e);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
 
 // ============================================
-// ระบบ IP + ตัวนับเวลา
+// ระบบ IP + ตัวนับเวลา (ฝั่งสคริปต์เรียก)
 // ============================================
 app.post('/api/script/check', async (req, res) => {
   try {
-    const { key, ip } = req.body;
-    if (!key || !ip) return res.status(400).json({ ok: false, error: 'Missing' });
+    const { key, ip } = req.body || {};
+    if (!key || !ip) {
+      return res.status(400).json({ ok: false, error: 'Missing key or ip' });
+    }
 
     const { db, sha } = await loadDB();
     const k = db.keys.find(x => x.key === key);
     if (!k) return res.json({ ok: false, error: 'ไม่พบคีย์นี้' });
 
+    // ครั้งแรก: เริ่มนับเวลา + ล็อก IP
     if (!k.activated) {
       k.activated = true;
       k.activatedAt = Date.now();
       k.expiresAt = Date.now() + k.days * 86400000;
       k.lockedIp = ip;
+      k.ipHistory = k.ipHistory || [];
       k.ipHistory.push(ip);
+
       if (!db.ips[ip]) db.ips[ip] = { lastSeen: 0, count: 0 };
       db.ips[ip].lastSeen = Date.now();
       db.ips[ip].count++;
+
       await saveDB(db, sha);
       return res.json({
         ok: true,
@@ -145,16 +199,21 @@ app.post('/api/script/check', async (req, res) => {
       });
     }
 
-    if (k.lockedIp !== ip)
+    // IP ไม่ตรง
+    if (k.lockedIp !== ip) {
       return res.json({
         ok: false,
         error: 'คีย์ถูกล็อกกับ IP อื่น',
         lockedIp: k.lockedIp
       });
+    }
 
-    if (Date.now() > k.expiresAt)
+    // หมดอายุ
+    if (Date.now() > k.expiresAt) {
       return res.json({ ok: false, error: 'คีย์หมดอายุแล้ว' });
+    }
 
+    // อัปเดต heartbeat
     if (!db.ips[ip]) db.ips[ip] = { lastSeen: 0, count: 0 };
     db.ips[ip].lastSeen = Date.now();
     db.ips[ip].count++;
@@ -167,6 +226,7 @@ app.post('/api/script/check', async (req, res) => {
       remainingMs: k.expiresAt - Date.now()
     });
   } catch (e) {
+    console.error('script check error:', e);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
@@ -177,10 +237,13 @@ app.get('/api/stats', auth, async (req, res) => {
     const { db } = await loadDB();
     const now = Date.now();
     const activeIps = [];
-    for (const [ip, d] of Object.entries(db.ips)) {
-      if (now - d.lastSeen < 60000)
+
+    for (const [ip, d] of Object.entries(db.ips || {})) {
+      if (now - d.lastSeen < 60000) {
         activeIps.push({ ip, lastSeen: d.lastSeen, count: d.count });
+      }
     }
+
     res.json({
       ok: true,
       activeIps,
@@ -188,13 +251,32 @@ app.get('/api/stats', auth, async (req, res) => {
       serverTime: now
     });
   } catch (e) {
+    console.error('stats error:', e);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
 
-// ---------- หน้าเว็บ ----------
-app.get('/', (req, res) =>
-  res.sendFile(__dirname + '/panel.html'));
+// ---------- Health Check (สำหรับ UptimeRobot / Render) ----------
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    ok: true,
+    status: 'alive',
+    time: Date.now()
+  });
+});
 
+// ---------- หน้าเว็บหลัก ----------
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'panel.html'));
+});
+
+// เผื่อเปิด /panel.html ตรงๆ
+app.get('/panel.html', (req, res) => {
+  res.sendFile(path.join(__dirname, 'panel.html'));
+});
+
+// ---------- เริ่มเซิร์ฟเวอร์ (ต้องผูก 0.0.0.0) ----------
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('✅ Vexor Panel99 on port ' + PORT));
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`✅ Vexor Panel99 on port ${PORT}`);
+});
