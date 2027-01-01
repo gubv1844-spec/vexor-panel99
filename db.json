@@ -69,6 +69,16 @@
       "expiresAt": null,
       "lockedIp": null,
       "ipHistory": []
+    },
+    {
+      "key": "VX-9YZAQKSU-E6UTGMFI",
+      "days": 1,
+      "createdAt": 1798805429360,
+      "activated": false,
+      "activatedAt": null,
+      "expiresAt": null,
+      "lockedIp": null,
+      "ipHistory": []
     }
   ],
   "ips": {
