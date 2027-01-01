@@ -1,11 +1,12 @@
-// ============================================
-// Vexor Panel99 - GitHub as Database (Stable + Persistent Global Stats)
-// ============================================
+// ============================================================
+// Vexor Panel99 - GitHub as Database
+// เพิ่มระบบสมุดบันทึกโค้ด (Scripts Notebook) แบบถาวร
+// ============================================================
 const express = require('express');
 const path = require('path');
 const app = express();
 
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '4mb' }));
 
 // ---------- กันเซิร์ฟเวอร์แครช ----------
 process.on('uncaughtException', (err) => {
@@ -18,9 +19,9 @@ process.on('unhandledRejection', (err) => {
 // ---------- ตั้งค่า GitHub ----------
 const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || '').trim();
 const GITHUB_OWNER = (process.env.GITHUB_OWNER || '').trim();
-const GITHUB_REPO  = (process.env.GITHUB_REPO || 'vexor-panel99').trim();
-const DB_PATH      = 'db.json';
-const BRANCH       = (process.env.GITHUB_BRANCH || 'main').trim();
+const GITHUB_REPO = (process.env.GITHUB_REPO || 'vexor-panel99').trim();
+const DB_PATH = 'db.json';
+const BRANCH = (process.env.GITHUB_BRANCH || 'main').trim();
 
 const ghHeaders = () => ({
   'Authorization': `Bearer ${GITHUB_TOKEN}`,
@@ -44,11 +45,13 @@ async function loadDB() {
       db: {
         keys: [],
         ips: {},
-        global: { totalRunners: 0, totalRuns: 0, createdAt: Date.now() }
+        global: { totalRunners: 0, totalRuns: 0, createdAt: Date.now() },
+        scripts: []
       },
       sha: null
     };
   }
+
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`GitHub loadDB error ${res.status}: ${text}`);
@@ -56,19 +59,22 @@ async function loadDB() {
 
   const data = await res.json();
   const content = Buffer.from(data.content, 'base64').toString('utf8');
+
   let db;
   try {
     db = JSON.parse(content);
-  } catch {
-    db = { keys: [], ips: {}, global: { totalRunners: 0, totalRuns: 0 } };
+  } catch (e) {
+    db = { keys: [], ips: {}, global: { totalRunners: 0, totalRuns: 0 }, scripts: [] };
   }
 
-  if (!db.keys) db.keys = [];
-  if (!db.ips) db.ips = {};
+  if (!Array.isArray(db.keys)) db.keys = [];
+  if (!db.ips || typeof db.ips !== 'object') db.ips = {};
+  if (!Array.isArray(db.scripts)) db.scripts = [];
 
-  // ---------- Migration: แปลงข้อมูลเดิมให้รองรับสถิติถาวร ----------
+  // ---------- Migration: รองรับข้อมูลเดิม ----------
   let orderCounter = 0;
   let sumRuns = 0;
+
   for (const [ip, d] of Object.entries(db.ips)) {
     orderCounter++;
     if (!d.firstSeen) d.firstSeen = d.lastSeen || Date.now();
@@ -88,7 +94,6 @@ async function loadDB() {
     if (typeof db.global.totalRuns !== 'number') db.global.totalRuns = sumRuns;
   }
 
-  // จำนวนผู้ใช้สะสม = จำนวน IP ทั้งหมดที่เคยรัน (ไม่มีวันลด)
   db.global.totalRunners = Object.keys(db.ips).length;
 
   return { db, sha: data.sha };
@@ -102,6 +107,7 @@ async function saveDB(db, sha) {
     content: Buffer.from(JSON.stringify(db, null, 2)).toString('base64'),
     branch: BRANCH
   };
+
   if (sha) body.sha = sha;
 
   const res = await fetch(url, {
@@ -119,6 +125,7 @@ async function saveDB(db, sha) {
 // ---------- ล็อกอิน Vexor / Vexor ----------
 app.post('/api/login', (req, res) => {
   const { username, password } = req.body || {};
+
   if (username === 'Vexor' && password === 'Vexor') {
     res.json({ ok: true, token: 'vexor-admin' });
   } else {
@@ -131,7 +138,9 @@ function auth(req, res, next) {
   else res.status(401).json({ ok: false, error: 'Unauthorized' });
 }
 
-// ---------- สร้างคีย์ ----------
+// ============================================================
+// คีย์ (Keys) - คงเดิม
+// ============================================================
 app.post('/api/keys/create', auth, async (req, res) => {
   try {
     const { days, count } = req.body;
@@ -142,7 +151,7 @@ app.post('/api/keys/create', auth, async (req, res) => {
       let key;
       do {
         key = 'VX-' + Math.random().toString(36).slice(2, 10).toUpperCase()
-                  + '-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+          + '-' + Math.random().toString(36).slice(2, 10).toUpperCase();
       } while (db.keys.some(k => k.key === key));
 
       db.keys.push({
@@ -155,6 +164,7 @@ app.post('/api/keys/create', auth, async (req, res) => {
         lockedIp: null,
         ipHistory: []
       });
+
       created.push(key);
     }
 
@@ -166,15 +176,16 @@ app.post('/api/keys/create', auth, async (req, res) => {
   }
 });
 
-// ---------- ดูคีย์ทั้งหมด ----------
 app.get('/api/keys', auth, async (req, res) => {
   try {
     const { db } = await loadDB();
     const now = Date.now();
+
     const keys = db.keys.map(k => ({
       ...k,
       remainingMs: k.expiresAt ? Math.max(0, k.expiresAt - now) : null
     }));
+
     res.json({ ok: true, keys });
   } catch (e) {
     console.error('get keys error:', e);
@@ -182,7 +193,6 @@ app.get('/api/keys', auth, async (req, res) => {
   }
 });
 
-// ---------- ลบคีย์ ----------
 app.delete('/api/keys/:key', auth, async (req, res) => {
   try {
     const { db, sha } = await loadDB();
@@ -195,9 +205,9 @@ app.delete('/api/keys/:key', auth, async (req, res) => {
   }
 });
 
-// ============================================
+// ============================================================
 // ระบบ IP + ตัวนับเวลา + สถิติถาวร (ฝั่งสคริปต์เรียก)
-// ============================================
+// ============================================================
 app.post('/api/script/check', async (req, res) => {
   try {
     const { key, ip, type } = req.body || {};
@@ -206,20 +216,19 @@ app.post('/api/script/check', async (req, res) => {
     }
 
     const isHeartbeat = type === 'heartbeat';
-
     const { db, sha } = await loadDB();
     const k = db.keys.find(x => x.key === key);
+
     if (!k) return res.json({ ok: false, error: 'ไม่พบคีย์นี้' });
 
     const now = Date.now();
 
-    // ตรวจสอบคีย์ก่อน (ยังไม่บันทึกสถิติถ้าคีย์ไม่ผ่าน)
     if (!k.activated) {
       k.activated = true;
       k.activatedAt = now;
       k.expiresAt = now + k.days * 86400000;
       k.lockedIp = ip;
-      k.ipHistory = k.ipHistory || [];
+      if (!Array.isArray(k.ipHistory)) k.ipHistory = [];
       k.ipHistory.push(ip);
     } else {
       if (k.lockedIp !== ip) {
@@ -229,13 +238,14 @@ app.post('/api/script/check', async (req, res) => {
           lockedIp: k.lockedIp
         });
       }
+
       if (now > k.expiresAt) {
         return res.json({ ok: false, error: 'คีย์หมดอายุแล้ว' });
       }
     }
 
-    // ---------- บันทึก IP และสถิติถาวร ----------
     let ipObj = db.ips[ip];
+
     if (!ipObj) {
       ipObj = {
         firstSeen: now,
@@ -250,23 +260,19 @@ app.post('/api/script/check', async (req, res) => {
     if (!ipObj.order) ipObj.order = Object.keys(db.ips).length;
     if (typeof ipObj.count !== 'number') ipObj.count = 0;
 
-    // นับจำนวนครั้งเฉพาะตอนเริ่มรัน (start) หรือถ้ายังไม่เคยนับเลย
-    // heartbeat ใช้แค่อัปเดตสถานะออนไลน์ ไม่เป่าจำนวนครั้ง
     if (!isHeartbeat || ipObj.count === 0) {
       ipObj.count += 1;
       db.global.totalRuns = (db.global.totalRuns || 0) + 1;
     }
 
     ipObj.lastSeen = now;
-
-    // อัปเดตจำนวนผู้ใช้สะสมถาวร = จำนวน IP ทั้งหมดที่เคยรัน
     db.global.totalRunners = Object.keys(db.ips).length;
 
     await saveDB(db, sha);
 
     res.json({
       ok: true,
-      status: k.activated ? 'active' : 'activated',
+      status: 'active',
       lockedIp: k.lockedIp,
       remainingMs: Math.max(0, k.expiresAt - now),
       globalTotalRunners: db.global.totalRunners,
@@ -280,37 +286,144 @@ app.post('/api/script/check', async (req, res) => {
   }
 });
 
-// ---------- สถิติสด + สถิติถาวรทั้งหมด ----------
+// ============================================================
+// สถิติสด + สถิติถาวรทั้งหมด
+// ============================================================
 app.get('/api/stats', auth, async (req, res) => {
   try {
     const { db } = await loadDB();
     const now = Date.now();
 
-    const allIps = Object.entries(db.ips || {}).map(([ip, d]) => ({
-      ip,
-      count: d.count || 0,
-      firstSeen: d.firstSeen || d.lastSeen || 0,
-      lastSeen: d.lastSeen || 0,
-      order: d.order || 0,
-      online: (now - (d.lastSeen || 0)) < 60000
-    })).sort((a, b) => (a.order || 999999) - (b.order || 999999));
+    const allIps = Object.entries(db.ips || {})
+      .map(([ip, d]) => ({
+        ip,
+        count: d.count || 0,
+        firstSeen: d.firstSeen || d.lastSeen || 0,
+        lastSeen: d.lastSeen || 0,
+        order: d.order || 0,
+        online: (now - (d.lastSeen || 0)) < 60000
+      }))
+      .sort((a, b) => (a.order || 999999) - (b.order || 999999));
 
     const activeIps = allIps
       .filter(x => x.online)
-      .map(x => ({ ip: x.ip, lastSeen: x.lastSeen, count: x.count, order: x.order }));
+      .map(x => ({
+        ip: x.ip,
+        lastSeen: x.lastSeen,
+        count: x.count,
+        order: x.order
+      }));
 
     res.json({
       ok: true,
       activeIps,
       allIps,
-      totalRunners: Object.keys(db.ips || {}).length,   // ผู้ใช้/IP ทั้งหมดที่เคยรัน (ถาวร)
-      totalRuns: db.global.totalRuns || 0,               // จำนวนครั้งที่รันรวม (ถาวร)
+      totalRunners: Object.keys(db.ips || {}).length,
+      totalRuns: db.global.totalRuns || 0,
       totalKeys: (db.keys || []).length,
-      totalUsers: activeIps.length,                      // ออนไลน์ตอนนี้
+      totalUsers: activeIps.length,
       serverTime: now
     });
   } catch (e) {
     console.error('stats error:', e);
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+// ============================================================
+// สมุดบันทึกโค้ด (Scripts Notebook) - API ใหม่
+// ============================================================
+
+// 1) ดูรายการโค้ดที่บันทึกทั้งหมด (เรียงใหม่สุดก่อน)
+app.get('/api/scripts', auth, async (req, res) => {
+  try {
+    const { db } = await loadDB();
+
+    const scripts = db.scripts
+      .slice()
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    res.json({ ok: true, scripts });
+  } catch (e) {
+    console.error('get scripts error:', e);
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+// 2) บันทึกโค้ดรายการใหม่ (เวอร์ชันใหม่)
+app.post('/api/scripts', auth, async (req, res) => {
+  try {
+    const { title, note, code } = req.body || {};
+
+    if (!code || !String(code).trim()) {
+      return res.status(400).json({ ok: false, error: 'กรุณาใส่โค้ดก่อนบันทึก' });
+    }
+
+    const { db, sha } = await loadDB();
+
+    const now = Date.now();
+    const id = 'SCR-' + now.toString(36).toUpperCase()
+      + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+
+    const item = {
+      id,
+      title: String(title || '').trim() || ('โค้ดเวอร์ชัน ' + new Date(now).toLocaleString('th-TH')),
+      note: String(note || '').trim(),
+      code: String(code),
+      createdAt: now,
+      updatedAt: now
+    };
+
+    db.scripts.unshift(item);
+    await saveDB(db, sha);
+
+    res.json({ ok: true, script: item });
+  } catch (e) {
+    console.error('create script error:', e);
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+// 3) แก้ไขโค้ดรายการเดิม
+app.put('/api/scripts/:id', auth, async (req, res) => {
+  try {
+    const { title, note, code } = req.body || {};
+    const { db, sha } = await loadDB();
+
+    const item = db.scripts.find(s => s.id === req.params.id);
+    if (!item) {
+      return res.status(404).json({ ok: false, error: 'ไม่พบโค้ดรายการนี้' });
+    }
+
+    if (typeof title === 'string' && title.trim()) item.title = title.trim();
+    if (typeof note === 'string') item.note = note.trim();
+    if (typeof code === 'string' && code.trim()) item.code = code;
+    item.updatedAt = Date.now();
+
+    await saveDB(db, sha);
+    res.json({ ok: true, script: item });
+  } catch (e) {
+    console.error('update script error:', e);
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+// 4) ลบโค้ดรายการ
+app.delete('/api/scripts/:id', auth, async (req, res) => {
+  try {
+    const { db, sha } = await loadDB();
+
+    const before = db.scripts.length;
+    db.scripts = db.scripts.filter(s => s.id !== req.params.id);
+
+    if (db.scripts.length === before) {
+      return res.status(404).json({ ok: false, error: 'ไม่พบโค้ดรายการนี้' });
+    }
+
+    await saveDB(db, sha);
+    res.json({ ok: true });
+  } catch (e) {
+    console.error('delete script error:', e);
     res.status(500).json({ ok: false, error: e.message });
   }
 });
@@ -324,6 +437,7 @@ app.get('/health', (req, res) => {
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'panel.html'));
 });
+
 app.get('/panel.html', (req, res) => {
   res.sendFile(path.join(__dirname, 'panel.html'));
 });
